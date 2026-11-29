@@ -4106,6 +4106,7 @@ function xlRender(){
    row('Back home (now in Fixed / Variable)',b.h,a.h,f.h),
    rowF('Total expenses',b.spend,a.spend,f.spend),
    {cls:'tot',cells:[LB('Net cash'),{t:xlNum(S,b.net),cls:'num'},{t:xlNum(S,a.net),cls:'num'},{t:xlNum(S,f.net),cls:'num'}]},
+   row('Money out',b.r+b.c+b.spend,a.r+a.c+a.spend,f.r+f.c+f.spend),
    {cells:[{t:'Budget and Forecast are planned in the Planner (Session 1). Actual is never typed — Record Once posts it, and this sheet reads it.',cls:'note',span:4}]}];
   G.innerHTML=xlGrid(rows,4);
  } else if(XL_SHEET==='cashflow'){
@@ -4205,6 +4206,7 @@ function xlModels(){
   pr('Back home (now in Fixed / Variable)',b.h,a.h,f.h),
   [L('Total expenses'),{v:b.spend,s:'num',f:'SUM(B9:B11)'},{v:a.spend,s:'num',f:'SUM(C9:C11)'},{v:f.spend,s:'num',f:'SUM(D9:D11)'}],
   [TL('Net cash'),{v:b.net,s:'totn',f:'B8-B12'},{v:a.net,s:'totn',f:'C8-C12'},{v:f.net,s:'totn',f:'D8-D12'}],
+   [L('Money out'),{v:b.r+b.c+b.spend,s:'num',f:'B4+B5+B12'},{v:a.r+a.c+a.spend,s:'num',f:'C4+C5+C12'},{v:f.r+f.c+f.spend,s:'num',f:'D4+D5+D12'}],
   [{v:'Budget and Forecast are planned in the Planner (Session 1). Actual is never typed — Record Once posts it.',s:'note'}]];
  sheets.push({name:'Planner',widths:[34,16,22,16],rows:pr2});
  // Cash Flow
@@ -7987,12 +7989,12 @@ const pfRec = (y, m) => ((PF.data[y] || {})[m]) || {};
 function pfCalc(o){
   o = o || {}; const g = k => Math.max(0, Number(o[k]) || 0);
   const inc = g("inc"), save = g("r") + g("c") + g("a"), spend = g("f") + g("v") + g("h");
-  return {inc, r: g("r"), c: g("c"), a: g("a"), save, free: inc - save, f: g("f"), v: g("v"), h: g("h"), spend, net: inc - save - spend, ph: pfPH(o)}; // ph = items paid back home, already inside f and v
+  return {inc, r: g("r"), c: g("c"), a: g("a"), save, free: inc - save, f: g("f"), v: g("v"), h: g("h"), spend, mo: g("r") + g("c") + g("f") + g("v") + g("h"), net: inc - save - spend, ph: pfPH(o)}; // ph = items paid back home, already inside f and v
 }
 function pfSum(list){ const t = pfCalc({}); list.forEach(o => { const c = pfCalc(o); Object.keys(t).forEach(k => { t[k] += c[k]; }); }); return t; }
 const PFT = {
   en: {b: "Budget", a: "Actual", fc: "Forecast", inc: "Income", res: "Restricted", com: "Committed", asg: "Assigned", save: "Total savings", free: "Unencumbered income", freeS: "Unencumbered",
-       fix: "Fixed", vari: "Variable", home: "Back home", spend: "Total expenses", net: "Net cash", ofInc: p => `${p}% of income`, surplus: "surplus", short: "shortfall",
+       fix: "Fixed", vari: "Variable", home: "Back home", spend: "Total expenses", net: "Net cash", mout: "Money out", ofInc: p => `${p}% of income`, surplus: "surplus", short: "shortfall",
        hint: {b: (m) => `Type your budget for each month in the grid. Totals and every chart update as you type. Selected: ${m}.`, a: (m) => `Type what actually happened in each month. Leave a month blank until it is over. Selected: ${m}.`, p: (m, v) => `Performance Review is for variance analysis: it compares actual with budget for ${v === "ytd" ? `January to ${m} (year to date)` : v === "year" ? "the whole year" : m}.`,
            f: (m) => `Forecast for the balance of the year: months with actuals are locked. Check the budget for each remaining month and change any value you now expect to be different (for example a bonus, school fees or a trip). Selected: ${m}.`},
        copyF: "Fill remaining months with the average of actuals", clearF: "Reset remaining months to budget", filledF: n => `Average of ${n} actual month(s) copied into the remaining months. Now adjust for anything you expect.`, resetF: "Remaining months reset to the budget.", copyB: m => `Copy ${m} to all empty months`, copyA: m => `Copy ${m} budget into actual`, clearB: m => `Clear ${m} budget`, clearA: m => `Clear ${m} actual`, sub: m => `${m} at a glance`, year: "Year", line: "",
@@ -8008,7 +8010,7 @@ const PFT = {
        col: {line: "", bud: "Budget", act: "Actual", varc: "Variance", pct: "Var %", st: "Status", last: "Actual last month", mom: "MoM change"},
        fav: "Favourable", unf: "Unfavourable", onb: "On budget", ytd: "YTD", mom: "MoM", kB: "Budget net cash", kA: "Actual net cash", kV: "Net cash B/(W)", kS: "Savings rate (actual)"},
   ar: {b: "الميزانية", a: "الفعلي", fc: "التوقع", inc: "الدخل", res: "مقيّد", com: "ملتزم به", asg: "مخصّص", save: "إجمالي الادخار", free: "الدخل غير المقيّد", freeS: "غير المقيّد",
-       fix: "ثابتة", vari: "متغيرة", home: "في الوطن", spend: "إجمالي المصروفات", net: "صافي النقد", ofInc: p => `${p}% من الدخل`, surplus: "فائض", short: "عجز",
+       fix: "ثابتة", vari: "متغيرة", home: "في الوطن", spend: "إجمالي المصروفات", net: "صافي النقد", mout: "المال الخارج", ofInc: p => `${p}% من الدخل`, surplus: "فائض", short: "عجز",
        hint: {b: (m) => `اكتب ميزانيتك لكل شهر في الجدول. تتحدث المجاميع وكل الرسوم أثناء الكتابة. المحدد: ${m}.`, a: (m) => `اكتب ما حدث فعلًا في كل شهر. اترك الشهر فارغًا حتى ينتهي. المحدد: ${m}.`, f: (m) => `توقع بقية السنة: الأشهر التي لها أرقام فعلية مقفلة. راجع ميزانية كل شهر متبقٍ وغيّر أي رقم تتوقع الآن أن يختلف (مثل مكافأة أو رسوم مدرسية أو سفر). المحدد: ${m}.`, p: (m, v) => `مراجعة الأداء مخصّصة لتحليل الانحرافات: تقارن الفعلي بالميزانية ${v === "ytd" ? `من يناير حتى ${m} (منذ بداية العام)` : v === "year" ? "للسنة كاملة" : `لشهر ${m}`}.`, pOld: (m, v) => v === "ytd" ? `تحليل الانحرافات: الفعلي مقابل الميزانية من يناير حتى ${m} (منذ بداية العام).` : v === "year" ? `تحليل الانحرافات: الفعلي مقابل الميزانية للسنة كاملة.` : `تحليل الانحرافات: الفعلي مقابل الميزانية لشهر ${m}.`},
        copyF: "املأ الأشهر المتبقية بمتوسط الفعلي", clearF: "أعد الأشهر المتبقية إلى الميزانية", filledF: n => `نُسخ متوسط ${n} شهر فعلي إلى الأشهر المتبقية. عدّلها الآن لأي حدث متوقع.`, resetF: "أُعيدت الأشهر المتبقية إلى الميزانية.", copyB: m => `انسخ ${m} إلى كل الأشهر الفارغة`, copyA: m => `انسخ ميزانية ${m} إلى الفعلي`, clearB: m => `امسح ميزانية ${m}`, clearA: m => `امسح فعلي ${m}`, sub: m => `${m} في لمحة`, year: "السنة", line: "",
        copiedB: n => `تم النسخ إلى ${n} شهر فارغ.`, copiedA: "تم نسخ الميزانية إلى الفعلي. عدّلها الآن وفق ما حدث فعلًا.",
@@ -8089,7 +8091,7 @@ function updateFramework(fromInput){
   if(typeof renderFlow === "function") renderFlow();
   if(typeof renderDash === "function") renderDash();
 }
-const PF_GRID = [["inc", "inc", 1], ["r", "res", 1], ["c", "com", 1], ["a", "asg", 1], ["save", "save", 0], ["free", "free", 0], ["f", "fix", 1], ["v", "vari", 1], ["spend", "spend", 0], ["net", "net", 0]];
+const PF_GRID = [["inc", "inc", 1], ["r", "res", 1], ["c", "com", 1], ["a", "asg", 1], ["save", "save", 0], ["free", "free", 0], ["f", "fix", 1], ["v", "vari", 1], ["spend", "spend", 0], ["net", "net", 0], ["mo", "mout", 0]];
 let pfHalf = (typeof pfMonth === "number" && pfMonth > 6) ? 2 : 1;
 let pfOpen = (() => { try{ return JSON.parse(localStorage.getItem("fcis-pf-open") || "{}"); }catch(e){ return {}; } })();
 /* What each group means: shown above the grid and as a tooltip on each group name */
@@ -11357,16 +11359,18 @@ html .pf-grid,html .cf-runt,html .cx-big{font-variant-numeric:tabular-nums}
   [[SB,serK("sbeg","beg")],[SA,serK("sin","flow")],[ST,serK("sout","flow")],[SE,serK("send","bal")]].forEach(function(x){
    t2+=x[0].html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(x[0].ys,x[1],T("Cash Flow","التدفق"))+'</td></tr>')});
   t2+='</tbody></table></div>';
-  // ③ net worth
-  var SV=function(m){return eff(m,["Move to savings"])-eff(m,FSE)},TH=function(m){return eff(m,["Build an asset","Buy an asset on credit"])-eff(m,["Sell an asset"])},
-      LO=function(m){return eff(m,["Borrow","Buy an asset on credit","Spend on credit"])-eff(m,["Pay down a loan"])},
-      NWC=line(T("= Change in net worth = money in − spending − interest","= التغير في صافي الثروة = الداخل − الإنفاق − الفوائد"),function(m){return chg(m)+SV(m)+TH(m)-LO(m)},"k");
+  // ③ net worth — month-end balances, the same figures as the Net Worth table (as in the SIMO Template)
+  var BK=line(T("Bank / cash at month end","البنك / النقد في نهاية الشهر"),bEnd,"",null,true),
+      SVe=line(T("Savings at month end","الادخار في نهاية الشهر"),sEnd,"",null,true),
+      THe=line(T("Things I own","ما أملكه"),function(m){var r=ser[m-1];return r?r.things:null},"",null,true),
+      LOe=line(T("Loans I owe","ما أدين به"),function(m){var r=ser[m-1];return r?r.loans:null},"",null,true),
+      NWe=line(T("= Net worth = bank + savings + things − loans","= صافي الثروة = البنك + الادخار + ما أملكه − ما أدين به"),function(m){var r=ser[m-1];return r?r.nw:null},"k",null,true);
   var t3='<div class="baf-wrap baf-f"><table class="baf-grid">'+COLS(1)+hd(T("③ INTO NET WORTH · where the money sits","③ إلى صافي الثروة · أين يستقر المال"),T("Ties to","يطابق"))+'<tbody>'
-   +line(T("Bank / cash ± Net Cash","البنك/النقد ± صافي النقد"),chg).html
-   +line(T("Savings + moved in − taken out","الادخار + المحوّل − المسحوب"),SV).html
-   +line(T("Things I own + assets built or bought on credit − sold","ما أملكه + الأصول المبنية أو المشتراة بالدين − المباعة"),TH).html
-   +line(T("Loans I owe + borrowed − loan payments","ما أدين به + المقترض − الأقساط"),LO).html
-   +NWC.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(NWC.ys,yr("chg"),T("Net Worth","الثروة"))+'</td></tr>')+'</tbody></table></div>';
+   +BK.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(BK.ys,serB("end","bal"),T("Net Worth","الثروة"))+'</td></tr>')
+   +SVe.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(SVe.ys,serK("send","bal"),T("Net Worth","الثروة"))+'</td></tr>')
+   +THe.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(THe.ys,serB("things","bal"),T("Net Worth","الثروة"))+'</td></tr>')
+   +LOe.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(LOe.ys,serB("loans","bal"),T("Net Worth","الثروة"))+'</td></tr>')
+   +NWe.html.replace(/<td class="n"><\/td><\/tr>$/,'<td class="n">'+tieTag(NWe.ys,serB("nw","bal"),T("Net Worth","الثروة"))+'</td></tr>')+'</tbody></table></div>';
   // ④ invest + ⑤ back
   var bk=MS2();function MS2(){var S=MS_(),b=S.buckets||{};return (+b.r||0)+(+b.c||0)+(+b.a||0)}function MS_(){try{return (typeof xlMS==="function")?xlMS():{}}catch(e){return {}}}
   var t4='<div class="baf-wrap baf-v"><table class="baf-grid">'+COLS(1)+hd(T("④ INTO INVEST · money with no job left","④ إلى الاستثمار · المال الحر"),"")+'<tbody>'
