@@ -2231,8 +2231,21 @@ table td.sel,table td.cur{background:rgba(224,178,58,.16)!important}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sulit Spend">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.svg">
-</head>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style id="mobileGuideFixCss">/* Walter 2026-12-21: phone User Guide left column + header status */
+@media(max-width:700px){
+ .g-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .g-table{width:100%;min-width:0;table-layout:fixed}
+ .g-table th,.g-table td{overflow-wrap:break-word;word-break:normal;hyphens:none;padding:9px 8px}
+ .g-table th:first-child,.g-table td:first-child{width:112px;min-width:112px;overflow-wrap:normal}
+ .g-table th:last-child:nth-child(3),.g-table td:last-child:nth-child(3){width:62px}
+ .topbar{gap:8px;padding-inline:10px}
+ .crumb{flex:1 1 auto;min-width:0}
+ .top-actions{flex:0 0 auto;gap:6px}
+ #pdfStatus{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top-h,66px) + 8px);z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;box-shadow:var(--shadow);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+ #pdfStatus:empty{display:none}
+}
+</style></head>
 <body><script>window.__initHash=location.hash;</script>
 <div class="app" id="app">
 
@@ -15665,7 +15678,7 @@ if(!window.__salnW){
 })();
 </script>
 <style id="schedHeadCss">/* Walter 2026-12-19: Loans/Things schedule header overlap fix */ .fs-mbs.fs-sched{table-layout:fixed;width:100%} .fs-mbs.fs-sched th:first-child,.fs-mbs.fs-sched td:first-child{width:24%;min-width:0} .fs-mbs.fs-sched thead th{white-space:normal!important;overflow:hidden;overflow-wrap:break-word;vertical-align:bottom;line-height:1.25} .cm-table.ow-fit thead th,.cm-table.ow-fit thead th.n{white-space:normal!important;overflow:hidden;overflow-wrap:break-word;vertical-align:bottom;line-height:1.25} </style>
-<div id="pwaTestBadge" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#0d1f3c;color:#f5c542;font:700 13px system-ui;padding:7px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)">PWA TEST <button aria-label="Dismiss" onclick="document.getElementById('pwaTestBadge').remove()" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">×</button></div>
+<div id="pwaTestBadge" style="position:fixed;left:10px;bottom:110px;z-index:99999;background:#0d1f3c;color:#f5c542;font:700 13px system-ui;padding:7px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)">PWA TEST <button aria-label="Dismiss" onclick="document.getElementById('pwaTestBadge').remove()" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">×</button></div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW registration failed',e);});}
 </script>
