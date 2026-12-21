@@ -15810,9 +15810,32 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 <script id="mobileUsabilityJs">/* phone: bring selected month column into view */
 (function(){function go(){if(innerWidth>700)return;document.querySelectorAll('.pf-grid-wrap,.fs-mbs-wrap,.fs-pl-wrap').forEach(function(w){var c=w.querySelector('thead th.sel,thead th.cur');if(!c||w.offsetParent===null)return;var f=w.querySelector('th:first-child');var fw=f?f.offsetWidth:160;try{w.scrollTo({left:Math.max(0,c.offsetLeft-fw-8),behavior:'smooth'})}catch(e){w.scrollLeft=Math.max(0,c.offsetLeft-fw-8)}})}
 addEventListener('load',function(){setTimeout(go,600)});document.addEventListener('click',function(){setTimeout(go,350)},true);})();
-</script><div id="mHome" aria-label="Sulit Spend phone home"></div><button id="mBack" type="button">⌂ Phone home</button><div id="mWi"></div><script id="mobileHomeJs">/* mhStatements: Third full, Second plain */
+</script><style id="phoneMonthPickCss">/* Walter 2026-12-21: 48px month arrows + tap-month picker; phone only, desktop untouched */
+@media(max-width:700px){
+.mh-top,.mf-top{display:flex;align-items:center;gap:8px}
+.mh-brand,.mf-brand{min-width:0}
+.mh-month{margin-inline-start:auto;background:#fff;border:1px solid #d7dee8;border-radius:99px;padding:2px;font-weight:800;display:flex;gap:2px;align-items:center;color:#10243e}
+.mh-month .mh-arrow{width:48px;height:48px;min-width:48px;min-height:48px;border:0;background:none;font-size:27px;font-weight:900;color:#0b6b4f;padding:0;display:grid;place-items:center;border-radius:99px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mh-month .mh-monthlabel{height:48px;min-height:48px;border:0;background:none;font-size:16px;font-weight:800;color:inherit;padding:0 4px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mh-pickwrap{position:fixed;inset:0;z-index:80;background:rgba(8,17,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.mh-pick{background:#fff;color:#10243e;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+.mh-pickhead{display:flex;align-items:center;justify-content:space-between}
+.mh-pickhead b{font-size:21px}
+.mh-pickhead button{width:48px;height:48px;min-width:48px;min-height:48px;font-size:27px;border:0;background:none;color:#0b6b4f;font-weight:900;cursor:pointer;touch-action:manipulation}
+.mh-pickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.mh-pickgrid button{min-height:52px;border:1.5px solid #d7dee8;background:#f5f7fa;border-radius:16px;font-size:17px;font-weight:800;color:#10243e;cursor:pointer;touch-action:manipulation}
+.mh-pickgrid button.on{background:#c9a227;border-color:#c9a227;color:#10243e}
+.mh-pickclose{width:100%;min-height:48px;margin-top:10px;border:0;background:none;font-size:16px;font-weight:800;color:#64748c;cursor:pointer}
+[data-theme=dark] .mh-month{background:#132238;color:#e8eef7;border-color:#24344d}
+[data-theme=dark] .mh-month .mh-arrow{color:#3ecf9a}
+[data-theme=dark] .mh-pick{background:#132238;color:#e8eef7}
+[data-theme=dark] .mh-pickgrid button{background:#1b2735;color:#dbe6f2;border-color:#3a4c63}
+[data-theme=dark] .mh-pickgrid button.on{background:#c9a227;color:#10243e;border-color:#c9a227}
+[data-theme=dark] .mh-pickhead button{color:#3ecf9a}
+}
+</style><div id="mHome" aria-label="Sulit Spend phone home"></div><button id="mBack" type="button">⌂ Phone home</button><div id="mWi"></div><script id="mobileHomeJs">/* mhStatements: Third full, Second plain */
 (function(){
-var scr='home',amt='',kind='Expense',cat='Food';
+var scr='home',amt='',kind='Expense',cat='Food',pickY=0;
 function ar(){return document.documentElement.lang==='ar'}
 function L(en,a){return ar()?a:en}
 function fmt(v){var r=Math.round(v||0);return (r<0?'-':'')+Math.abs(r).toLocaleString('en-US')}
@@ -15823,7 +15846,8 @@ function opening(){try{return fsMS().opening||{}}catch(e){try{return JSON.parse(
 function nw(y,m){var op=opening(),c=cum(y,m);var own=(+op.things||0)+c.a+c.net,loans=(+op.loans||0)-c.rc;return{own:own,loans:loans,nw:own-loans,emer:(+op.emergency||0)+c.emer,dec:((+op.things||0)-(+op.loans||0))+cum(y,12).sur}}
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var MNA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function top(title){var s=sel();return '<div class="mh-top"><span class="ss-emblem"></span><span class="mh-brand">'+title+'</span><span class="mh-month"><button data-mh="prev" aria-label="Previous month">‹</button>'+(ar()?MNA[s.m-1]:MN[s.m-1])+' '+s.y+'<button data-mh="next" aria-label="Next month">›</button></span></div>'}
+function top(title){var s=sel();return '<div class="mh-top"><span class="ss-emblem"></span><span class="mh-brand">'+title+'</span><span class="mh-month"><button class="mh-arrow" data-mh="prev" aria-label="'+L('Previous month','الشهر السابق')+'">‹</button><button class="mh-monthlabel" data-mh="pick" aria-label="'+L('Choose month','اختر الشهر')+'">'+(ar()?MNA[s.m-1]:MN[s.m-1])+' '+s.y+' ▾</button><button class="mh-arrow" data-mh="next" aria-label="'+L('Next month','الشهر التالي')+'">›</button></span></div>'}
+function picker(){if(!pickY)return'';var s=sel(),names=ar()?MNA:MN;return '<div class="mh-pickwrap" data-mh="pickbg"><div class="mh-pick" role="dialog" aria-label="'+L('Choose month','اختر الشهر')+'"><div class="mh-pickhead"><button data-mh="pickyprev" aria-label="'+L('Previous year','السنة السابقة')+'">‹</button><b>'+pickY+'</b><button data-mh="pickynext" aria-label="'+L('Next year','السنة التالية')+'">›</button></div><div class="mh-pickgrid">'+names.map(function(n,i){return '<button data-mh="pickm" data-v="'+(i+1)+'" class="'+(pickY===s.y&&i+1===s.m?'on':'')+'">'+n+'</button>'}).join('')+'</div><button class="mh-pickclose" data-mh="pickclose">'+L('Close','إغلاق')+'</button></div></div>'}
 function nav(){var items=[['home','⌂ '+L('Home','الرئيسية')],['budget','▦ '+L('Budget','الميزانية')],['record','+'],['cash','⇄ '+L('Cash','النقد')],['worth','⚖ '+L('Worth','الثروة')],['more',L('More','المزيد')]];
  return '<div class="mh-nav">'+items.map(function(i){return '<button data-mh="go" data-s="'+i[0]+'" class="'+(i[0]==='record'?'plus':(scr===i[0]?'on':''))+'">'+i[1]+'</button>'}).join('')+'</div>'}
 function render(){
@@ -15869,17 +15893,22 @@ function render(){
   +'<div class="mh-row"><div class="r"><span>'+L('Emergency fund','صندوق الطوارئ')+'</span><span class="mh-green">'+fmt(w.emer)+'</span></div><div class="mh-bar"><i class="g" style="width:'+Math.max(0,Math.min(100,w.emer/143786*100))+'%"></i></div></div>'
   +'<div class="mh-note">'+L('Full statements stay on desktop / Excel — phone shows the answer.','القوائم الكاملة على سطح المكتب / إكسل — الهاتف يعرض الجواب.')+'</div>';
  }
- el.innerHTML=h+nav();
+ el.innerHTML=h+picker()+nav();
 }
 function setMonth(d){var s=sel(),m=s.m+d,y=s.y;if(m<1){m=12;y--}if(m>12){m=1;y++}
  var gy=document.getElementById('gYear'),gm=document.getElementById('gMonth');
  if(gy&&[...gy.options].some(o=>+o.value===y))gy.value=y; if(gm)gm.value=m;
  [gy,gm].forEach(function(x){if(x)x.dispatchEvent(new Event('change',{bubbles:true}))});render()}
+function setMonthTo(y,m){var gy=document.getElementById('gYear'),gm=document.getElementById('gMonth');if(gy&&![...gy.options].some(o=>+o.value===y))return;if(gy)gy.value=y;if(gm)gm.value=m;[gy,gm].forEach(function(x){if(x)x.dispatchEvent(new Event('change',{bubbles:true}))});pickY=0;render()}
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-mh]');if(b){
   var a=b.dataset.mh;
   if(a==='go'){if(b.dataset.s==='more'){document.getElementById('mHome').classList.add('off');document.getElementById('mBack').classList.add('on');var w=document.getElementById('mWi');if(w){w.textContent='WI: '+L('Full app here. Phone home returns.','التطبيق الكامل هنا. الرئيسية تعيدك.');w.classList.add('on')}}else{scr=b.dataset.s;render()}}
   else if(a==='prev')setMonth(-1);else if(a==='next')setMonth(1);
+  else if(a==='pick'){pickY=sel().y;render()}
+  else if(a==='pickclose'||(a==='pickbg'&&e.target===b)){pickY=0;render()}
+  else if(a==='pickyprev'||a==='pickynext'){var gy2=document.getElementById('gYear'),ys=gy2?[...gy2.options].map(o=>+o.value):[pickY];pickY=Math.max(Math.min.apply(null,ys),Math.min(Math.max.apply(null,ys),pickY+(a==='pickynext'?1:-1)));render()}
+  else if(a==='pickm')setMonthTo(pickY,+b.dataset.v);
   else if(a==='kind'){kind=b.dataset.v;render()}
   else if(a==='cat'){cat=b.dataset.v;render()}
   else if(a==='key'){var v=b.dataset.v;if(v==='⌫')amt=amt.slice(0,-1);else if(v!==''&&amt.length<9)amt=(amt+v).replace(/^0+(?=\d)/,'');render()}
@@ -15898,10 +15927,21 @@ setTimeout(render,1200);
 <style id="phoneTableScrollCss">
 @media(max-width:700px){
 .sy-tscroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin}
-table.sy-wide{min-width:660px!important;width:max-content!important;max-width:none!important}
-table.sy-wide th,table.sy-wide td{min-width:80px;white-space:nowrap;overflow:visible;text-overflow:clip}
-table.sy-wide th:first-child,table.sy-wide td:first-child{position:sticky;left:0;z-index:3;min-width:150px;max-width:172px;width:160px;white-space:normal;box-shadow:2px 0 4px rgba(0,0,0,.08)}
+table.sy-wide{min-width:0!important;width:max-content!important;max-width:none!important;table-layout:fixed!important}
+table.sy-wide col{width:72px!important}
+table.sy-wide.sy-wide col:nth-child(n+2){width:72px!important}
+table.sy-wide.sy-wide[data-syq] col:nth-child(n+2){width:74px!important}
+table.sy-wide col:first-child{width:110px!important}
+table.sy-wide th:not([colspan]),table.sy-wide td:not([colspan]){width:72px!important;min-width:72px!important;max-width:72px!important;padding-left:3px!important;padding-right:3px!important;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;box-sizing:border-box}
+table.sy-wide.sy-wide th:first-child,table.sy-wide.sy-wide td:first-child{position:sticky;left:0;z-index:3;width:110px!important;min-width:110px!important;max-width:110px!important;white-space:normal;box-shadow:2px 0 4px rgba(0,0,0,.08)}
 table.sy-wide td:first-child{background:#fff}
+table.sy-wide th:first-child,table.sy-wide td:first-child{overflow:visible!important}
+table.sy-wide td:first-child *,table.sy-wide th:first-child *{white-space:normal!important}
+table.sy-wide[data-syq] col{width:74px!important}
+table.sy-wide[data-syq] col:first-child{width:110px!important}
+table.sy-wide[data-syq] th:not([colspan]),table.sy-wide[data-syq] td:not([colspan]){width:74px!important;min-width:74px!important;max-width:74px!important}
+table.sy-wide[data-syq] th:first-child,table.sy-wide[data-syq] td:first-child{width:110px!important;min-width:110px!important;max-width:110px!important}
+table.sy-wide input,table.sy-wide select{width:100%!important;min-width:0!important;box-sizing:border-box;padding-left:2px!important;padding-right:2px!important}
 [dir="rtl"] table.sy-wide th:first-child,[dir="rtl"] table.sy-wide td:first-child{left:auto;right:0;box-shadow:-2px 0 4px rgba(0,0,0,.08)}
 .bsx-body,.cfx-body,.bsx-card,.cfx-card{max-width:100%;box-sizing:border-box}
 .sy-qbar{display:flex;gap:6px;margin:8px 0 6px}
@@ -16104,6 +16144,11 @@ function scan(){
        var d=document.createElement('div');d.className='sy-tscroll';
        par.insertBefore(d,t);d.appendChild(t);
      }
+   }
+   if(!t.querySelector('colgroup')){
+     var ncols=0;
+     for(var ri=0;ri<t.rows.length;ri++){var sum=0;for(var ci=0;ci<t.rows[ri].cells.length;ci++)sum+=t.rows[ri].cells[ci].colSpan||1;if(sum>ncols)ncols=sum}
+     if(ncols>1){var cg=document.createElement('colgroup');for(var gi=0;gi<ncols;gi++)cg.appendChild(document.createElement('col'));t.insertBefore(cg,t.firstChild)}
    }
    addBar(t);
    if(mode.get(t)==='q'&&!t.getAttribute('data-syq'))toQuarter(t);
