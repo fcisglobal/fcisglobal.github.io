@@ -12181,94 +12181,7 @@ var ow=document.getElementById("msWorth");if(ow&&window.MutationObserver)new Mut
 /* printable worksheets */
 window.kaiPrintWs=function(id){var el=document.getElementById(id);if(!el)return;var w=window.open("","_blank");if(!w)return;
  var dir=document.documentElement.dir||"ltr";
- w.document.write('<!doctype html><html dir="'+dir+'"><head><meta charset="utf-8"><title>Sulit Spend worksheet</title><style>body{font-family:Calibri,Arial,sans-serif;margin:28px;color:#222}h1{font-size:21px;color:#0d1f3c}p{color:#555}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#0d1f3c;color:#fff}td{height:28px}</style></head><body><h1>'+el.querySelector(".kai-ws-t").innerHTML+'</h1><p>'+el.querySelector(".kai-ws-h p").innerHTML+'</p>'+el.querySelector("table").outerHTML+'<p style="margin-top:18px;font-size:13px">Sulit Spend · FCIS · fcisglobal.github.io</p><script id="mobileUsabilityJs">/* phone: bring selected month column into view */
-(function(){function go(){if(innerWidth>700)return;document.querySelectorAll('.pf-grid-wrap,.fs-mbs-wrap,.fs-pl-wrap').forEach(function(w){var c=w.querySelector('thead th.sel,thead th.cur');if(!c||w.offsetParent===null)return;var f=w.querySelector('th:first-child');var fw=f?f.offsetWidth:160;try{w.scrollTo({left:Math.max(0,c.offsetLeft-fw-8),behavior:'smooth'})}catch(e){w.scrollLeft=Math.max(0,c.offsetLeft-fw-8)}})}
-addEventListener('load',function(){setTimeout(go,600)});document.addEventListener('click',function(){setTimeout(go,350)},true);})();
-</script><div id="mHome" aria-label="Sulit Spend phone home"></div><button id="mBack" type="button">⌂ Phone home</button><div id="mWi"></div><script id="mobileHomeJs">/* mhStatements: Third full, Second plain */
-(function(){
-var scr='home',amt='',kind='Expense',cat='Food';
-function ar(){return document.documentElement.lang==='ar'}
-function L(en,a){return ar()?a:en}
-function fmt(v){var r=Math.round(v||0);return (r<0?'-':'')+Math.abs(r).toLocaleString('en-US')}
-function sel(){var y=+((document.getElementById('gYear')||{}).value)||2027,m=+((document.getElementById('gMonth')||{}).value)||1;return{y:y,m:m}}
-function monthData(y,m){try{var d=((PF.data||{})[y]||{})[m]||{};var o=(d.a&&+d.a.inc>0)?d.a:(d.b||{});return pfCalc(o)}catch(e){return{inc:0,spend:0,save:0,sur:0,net:0,r:0,c:0,a:0}}}
-function cum(y,m){var t={sur:0,net:0,rc:0,a:0,emer:0};for(var i=1;i<=m;i++){var c=monthData(y,i);t.sur+=c.sur;t.net+=c.net;t.rc+=c.r+c.c;t.a+=c.a;try{var d=((PF.data||{})[y]||{})[i]||{};var o=(d.a&&+d.a.inc>0)?d.a:(d.b||{});t.emer+=+((o.x||{}).emergency)||0}catch(e){}}return t}
-function opening(){try{return fsMS().opening||{}}catch(e){try{return JSON.parse(localStorage.getItem('fcisSmartSpendSystemV2')).opening||{}}catch(e2){return{}}}}
-function nw(y,m){var op=opening(),c=cum(y,m);var own=(+op.things||0)+c.a+c.net,loans=(+op.loans||0)-c.rc;return{own:own,loans:loans,nw:own-loans,emer:(+op.emergency||0)+c.emer,dec:((+op.things||0)-(+op.loans||0))+cum(y,12).sur}}
-var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var MNA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function top(title){var s=sel();return '<div class="mh-top"><span class="ss-emblem"></span><span class="mh-brand">'+title+'</span><span class="mh-month"><button data-mh="prev" aria-label="Previous month">‹</button>'+(ar()?MNA[s.m-1]:MN[s.m-1])+' '+s.y+'<button data-mh="next" aria-label="Next month">›</button></span></div>'}
-function nav(){var items=[['home','⌂ '+L('Home','الرئيسية')],['budget','▦ '+L('Budget','الميزانية')],['record','+'],['cash','⇄ '+L('Cash','النقد')],['worth','⚖ '+L('Worth','الثروة')],['more',L('More','المزيد')]];
- return '<div class="mh-nav">'+items.map(function(i){return '<button data-mh="go" data-s="'+i[0]+'" class="'+(i[0]==='record'?'plus':(scr===i[0]?'on':''))+'">'+i[1]+'</button>'}).join('')+'</div>'}
-function render(){
- var el=document.getElementById('mHome');if(!el)return;var s=sel(),c=monthData(s.y,s.m),h='';
- if(scr==='home'){
-  h=top('SULIT SPEND')+'<div class="mh-wi">WI: '+L('Check your surplus. Tap + to record.','تحقق من فائضك. اضغط + للتسجيل.')+'</div>'+'<div class="mh-hero"><small>'+L('NET SURPLUS','صافي الفائض')+'</small><div class="mh-big">'+fmt(c.sur)+'</div><p>▲ '+L('Growing this month','ينمو هذا الشهر')+'</p></div>'
-  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Income','الدخل')+'</small><div>'+fmt(c.inc)+'</div></div>'
-  +'<div class="mh-card"><small>'+L('Spend','الإنفاق')+'</small><div>'+fmt(c.spend)+'</div></div>'
-  +'<div class="mh-card"><small>'+L('Saved first','ادّخر أولًا')+'</small><div class="mh-green">'+fmt(c.save)+'</div></div>'
-  +'<div class="mh-card" data-mh="go" data-s="cash" role="button"><small>'+L('Cash left','النقد المتبقي')+' ⇄</small><div class="mh-gold">'+fmt(c.net)+'</div></div></div>'
-  +'<button class="mh-cta" data-mh="go" data-s="record">+ '+L('Record','سجّل')+'</button>'
-  +(window.EDITION==='advanced'?'<button class="mh-cta navy" data-mh="statements">'+L('Full statements','القوائم الكاملة')+'</button>':'');
- }else if(scr==='record'){
-  var kinds=[['Expense',L('Expense','مصروف')],['Income',L('Income','دخل')],['Save',L('Save','ادّخر')],['Pay loan',L('Pay loan','سدّد قرضًا')]];
-  var cats=[['Food',L('Food','طعام')],['Transport',L('Transport','مواصلات')],['Back home',L('Back home','للوطن')],['Other',L('Other','أخرى')]];
-  h=top(L('RECORD','تسجيل'))+'<h2 class="mh-h">'+L('What happened?','ماذا حدث؟')+'</h2>'
-  +'<div class="mh-wi">WI: '+L('Choose type, amount, category, then Save.','اختر النوع والمبلغ والفئة ثم احفظ.')+'</div>'+'<div class="mh-chips">'+kinds.map(function(k){return '<button class="mh-chip'+(kind===k[0]?' on':'')+'" data-mh="kind" data-v="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'
-  +'<div class="mh-amount"><small>'+L('AMOUNT','المبلغ')+'</small><div>'+(amt?fmt(+amt):'0')+'</div></div>'
-  +'<div class="mh-chips">'+cats.map(function(k){return '<button class="mh-chip'+(cat===k[0]?' on':'')+'" data-mh="cat" data-v="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'
-  +'<div class="mh-keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return '<button data-mh="key" data-v="'+k+'">'+k+'</button>'}).join('')+'</div>'
-  +'<button class="mh-cta" data-mh="save">'+L('Save','حفظ')+' ✓</button>';
- }else if(scr==='budget'){
-  function row(lab,v,pct,cls){return '<div class="mh-row"><div class="r"><span>'+lab+'</span><span>'+fmt(v)+'</span></div><div class="mh-bar"><i class="'+cls+'" style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div></div>'}
-  h=top(L('BUDGET','الميزانية'))+'<div class="mh-wi">WI: '+L('Import template. Check the three bars.','استورد القالب. تحقق من الأشرطة الثلاثة.')+'</div>'+'<h2 class="mh-h">'+L('Template first','القالب أولًا')+'</h2><p class="mh-hint">'+L('Set up in Excel. Import once.','جهّز في إكسل. استورد مرة واحدة.')+'</p>'
-  +'<button class="mh-cta navy" data-mh="import">⬆ '+L('Import Excel template','استورد قالب إكسل')+'</button>'
-  +'<button class="mh-cta goldb" data-mh="blank">⬇ '+L('Download blank template','نزّل القالب الفارغ')+'</button>'
-  +row(L('Income','الدخل'),c.inc,100,'')+row(L('Saved first','ادّخر أولًا'),c.save,c.inc?c.save/c.inc*100:0,'g')+row(L('Spend','الإنفاق'),c.spend,c.inc?c.spend/c.inc*100:0,'n')
-  +'<div class="mh-note">'+L('Edit in Excel. Import again.','عدّل في إكسل. استورد مجددًا.')+'</div>';
- }else if(scr==='cash'){
-  var op2=opening(),openC=(+op2.bank||0)+cum(s.y,s.m-1).net,closeC=openC+c.net;
-  function crow(lab,v,cls){return '<div class="mh-row"><div class="r"><span>'+lab+'</span><span class="'+cls+'">'+(v>0?'+':'')+fmt(v)+'</span></div></div>'}
-  h=top(L('CASH FLOW','التدفق النقدي'))+'<div class="mh-wi">WI: '+L('See where your cash went.','شاهد أين ذهب نقدك.')+'</div>'+'<div class="mh-hero"><small>'+L('NET CASH THIS MONTH','صافي نقد هذا الشهر')+'</small><div class="mh-big">'+(c.net>0?'+':'')+fmt(c.net)+'</div><p>'+L('Money left after saving first','المال المتبقي بعد الادخار أولًا')+'</p></div>'
-  +crow(L('Operating','التشغيل'),c.sur,'mh-green')+crow(L('Investing','الاستثمار'),-c.a,'')+crow(L('Financing','التمويل'),-(c.r+c.c),'')
-  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Opening cash','نقد أول الشهر')+'</small><div>'+fmt(openC)+'</div></div>'
-  +'<div class="mh-card"><small>'+L('Closing cash','نقد آخر الشهر')+'</small><div class="mh-green">'+fmt(closeC)+'</div></div></div>'
-  +'<div class="mh-note">'+L('Operating + Investing + Financing = Net cash.','التشغيل + الاستثمار + التمويل = صافي النقد.')+'</div>';
- }else if(scr==='worth'){
-  var w=nw(s.y,s.m);
-  h=top(L('NET WORTH','صافي الثروة'))+'<div class="mh-wi">WI: '+L('What you own minus what you owe.','ما تملكه ناقص ما تدين به.')+'</div>'+'<div class="mh-hero"><small>'+L('YOU OWN MINUS YOU OWE','ما تملكه ناقص ما تدين به')+'</small><div class="mh-big">'+fmt(w.nw)+'</div><p>▲ +'+fmt(c.sur)+' '+L('this month','هذا الشهر')+'</p></div>'
-  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Things I Own','ما أملكه')+'</small><div class="mh-green">'+fmt(w.own)+'</div></div>'
-  +'<div class="mh-card"><small>'+L('Loans I Owe','ما أدين به')+'</small><div>'+fmt(w.loans)+'</div></div></div>'
-  +'<div class="mh-row"><div class="r"><span>'+L('Dec','ديسمبر')+' '+s.y+' '+L('goal','الهدف')+'</span><span>'+fmt(w.dec)+'</span></div><div class="mh-bar"><i style="width:'+(w.dec>0?Math.max(0,Math.min(100,w.nw/w.dec*100)):0)+'%"></i></div></div>'
-  +'<div class="mh-row"><div class="r"><span>'+L('Emergency fund','صندوق الطوارئ')+'</span><span class="mh-green">'+fmt(w.emer)+'</span></div><div class="mh-bar"><i class="g" style="width:'+Math.max(0,Math.min(100,w.emer/143786*100))+'%"></i></div></div>'
-  +'<div class="mh-note">'+L('Full statements stay on desktop / Excel — phone shows the answer.','القوائم الكاملة على سطح المكتب / إكسل — الهاتف يعرض الجواب.')+'</div>';
- }
- el.innerHTML=h+nav();
-}
-function setMonth(d){var s=sel(),m=s.m+d,y=s.y;if(m<1){m=12;y--}if(m>12){m=1;y++}
- var gy=document.getElementById('gYear'),gm=document.getElementById('gMonth');
- if(gy&&[...gy.options].some(o=>+o.value===y))gy.value=y; if(gm)gm.value=m;
- [gy,gm].forEach(function(x){if(x)x.dispatchEvent(new Event('change',{bubbles:true}))});render()}
-document.addEventListener('click',function(e){
- var b=e.target.closest('[data-mh]');if(b){
-  var a=b.dataset.mh;
-  if(a==='go'){if(b.dataset.s==='more'){document.getElementById('mHome').classList.add('off');document.getElementById('mBack').classList.add('on');var w=document.getElementById('mWi');if(w){w.textContent='WI: '+L('Full app here. Phone home returns.','التطبيق الكامل هنا. الرئيسية تعيدك.');w.classList.add('on')}}else{scr=b.dataset.s;render()}}
-  else if(a==='prev')setMonth(-1);else if(a==='next')setMonth(1);
-  else if(a==='kind'){kind=b.dataset.v;render()}
-  else if(a==='cat'){cat=b.dataset.v;render()}
-  else if(a==='key'){var v=b.dataset.v;if(v==='⌫')amt=amt.slice(0,-1);else if(v!==''&&amt.length<9)amt=(amt+v).replace(/^0+(?=\d)/,'');render()}
-  else if(a==='save'){try{sessionStorage.setItem('mhRecord',JSON.stringify({kind:kind,cat:cat,amount:+amt||0}))}catch(x){} if(typeof mdOpen==='function')mdOpen('type')}
-  else if(a==='statements'){document.getElementById('mHome').classList.add('off');document.getElementById('mBack').classList.add('on');var w=document.getElementById('mWi');if(w){w.textContent='WI: '+L('Full app here. Phone home returns.','التطبيق الكامل هنا. الرئيسية تعيدك.');w.classList.add('on')};if(typeof showView==='function')showView('statements')}
-  else if(a==='import'){if(typeof syPickFile==='function')syPickFile()}
-  else if(a==='blank'){if(typeof simoDl==='function')simoDl('blank')}
-  return;
- }
- if(e.target.id==='mBack'){document.getElementById('mHome').classList.remove('off');document.getElementById('mBack').classList.remove('on');var w=document.getElementById('mWi');if(w)w.classList.remove('on');render()}
-});
-addEventListener('load',function(){setTimeout(render,800)});
-setTimeout(render,1200);
-})();
-</script></body></html>');
+ w.document.write('<!doctype html><html dir="'+dir+'"><head><meta charset="utf-8"><title>Sulit Spend worksheet</title><style>body{font-family:Calibri,Arial,sans-serif;margin:28px;color:#222}h1{font-size:21px;color:#0d1f3c}p{color:#555}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#0d1f3c;color:#fff}td{height:28px}</style></head><body><h1>'+el.querySelector(".kai-ws-t").innerHTML+'</h1><p>'+el.querySelector(".kai-ws-h p").innerHTML+'</p>'+el.querySelector("table").outerHTML+'<p style="margin-top:18px;font-size:13px">Sulit Spend · FCIS · fcisglobal.github.io</p></body></html>');
  w.document.close();w.focus();setTimeout(function(){w.print()},300);};
 /* Commitments: entered once, with their real schedules. v2 (11 Dec 2026): each commitment pays one Budget item
    (one of the Restricted, Committed or Assigned items of the frozen classification); that item's Budget and Forecast
@@ -15892,6 +15805,94 @@ if(!window.__salnW){
 <div id="pwaTestBadge" style="position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:99999;background:#0d1f3c;color:#f5c542;font:700 11px system-ui;padding:5px 8px;opacity:.94;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)">PWA TEST <button aria-label="Dismiss" onclick="document.getElementById('pwaTestBadge').remove()" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">×</button></div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW registration failed',e);});}
+</script>
+<script id="mobileUsabilityJs">/* phone: bring selected month column into view */
+(function(){function go(){if(innerWidth>700)return;document.querySelectorAll('.pf-grid-wrap,.fs-mbs-wrap,.fs-pl-wrap').forEach(function(w){var c=w.querySelector('thead th.sel,thead th.cur');if(!c||w.offsetParent===null)return;var f=w.querySelector('th:first-child');var fw=f?f.offsetWidth:160;try{w.scrollTo({left:Math.max(0,c.offsetLeft-fw-8),behavior:'smooth'})}catch(e){w.scrollLeft=Math.max(0,c.offsetLeft-fw-8)}})}
+addEventListener('load',function(){setTimeout(go,600)});document.addEventListener('click',function(){setTimeout(go,350)},true);})();
+</script><div id="mHome" aria-label="Sulit Spend phone home"></div><button id="mBack" type="button">⌂ Phone home</button><div id="mWi"></div><script id="mobileHomeJs">/* mhStatements: Third full, Second plain */
+(function(){
+var scr='home',amt='',kind='Expense',cat='Food';
+function ar(){return document.documentElement.lang==='ar'}
+function L(en,a){return ar()?a:en}
+function fmt(v){var r=Math.round(v||0);return (r<0?'-':'')+Math.abs(r).toLocaleString('en-US')}
+function sel(){var y=+((document.getElementById('gYear')||{}).value)||2027,m=+((document.getElementById('gMonth')||{}).value)||1;return{y:y,m:m}}
+function monthData(y,m){try{var d=((PF.data||{})[y]||{})[m]||{};var o=(d.a&&+d.a.inc>0)?d.a:(d.b||{});return pfCalc(o)}catch(e){return{inc:0,spend:0,save:0,sur:0,net:0,r:0,c:0,a:0}}}
+function cum(y,m){var t={sur:0,net:0,rc:0,a:0,emer:0};for(var i=1;i<=m;i++){var c=monthData(y,i);t.sur+=c.sur;t.net+=c.net;t.rc+=c.r+c.c;t.a+=c.a;try{var d=((PF.data||{})[y]||{})[i]||{};var o=(d.a&&+d.a.inc>0)?d.a:(d.b||{});t.emer+=+((o.x||{}).emergency)||0}catch(e){}}return t}
+function opening(){try{return fsMS().opening||{}}catch(e){try{return JSON.parse(localStorage.getItem('fcisSmartSpendSystemV2')).opening||{}}catch(e2){return{}}}}
+function nw(y,m){var op=opening(),c=cum(y,m);var own=(+op.things||0)+c.a+c.net,loans=(+op.loans||0)-c.rc;return{own:own,loans:loans,nw:own-loans,emer:(+op.emergency||0)+c.emer,dec:((+op.things||0)-(+op.loans||0))+cum(y,12).sur}}
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MNA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function top(title){var s=sel();return '<div class="mh-top"><span class="ss-emblem"></span><span class="mh-brand">'+title+'</span><span class="mh-month"><button data-mh="prev" aria-label="Previous month">‹</button>'+(ar()?MNA[s.m-1]:MN[s.m-1])+' '+s.y+'<button data-mh="next" aria-label="Next month">›</button></span></div>'}
+function nav(){var items=[['home','⌂ '+L('Home','الرئيسية')],['budget','▦ '+L('Budget','الميزانية')],['record','+'],['cash','⇄ '+L('Cash','النقد')],['worth','⚖ '+L('Worth','الثروة')],['more',L('More','المزيد')]];
+ return '<div class="mh-nav">'+items.map(function(i){return '<button data-mh="go" data-s="'+i[0]+'" class="'+(i[0]==='record'?'plus':(scr===i[0]?'on':''))+'">'+i[1]+'</button>'}).join('')+'</div>'}
+function render(){
+ var el=document.getElementById('mHome');if(!el)return;var s=sel(),c=monthData(s.y,s.m),h='';
+ if(scr==='home'){
+  h=top('SULIT SPEND')+'<div class="mh-wi">WI: '+L('Check your surplus. Tap + to record.','تحقق من فائضك. اضغط + للتسجيل.')+'</div>'+'<div class="mh-hero"><small>'+L('NET SURPLUS','صافي الفائض')+'</small><div class="mh-big">'+fmt(c.sur)+'</div><p>▲ '+L('Growing this month','ينمو هذا الشهر')+'</p></div>'
+  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Income','الدخل')+'</small><div>'+fmt(c.inc)+'</div></div>'
+  +'<div class="mh-card"><small>'+L('Spend','الإنفاق')+'</small><div>'+fmt(c.spend)+'</div></div>'
+  +'<div class="mh-card"><small>'+L('Saved first','ادّخر أولًا')+'</small><div class="mh-green">'+fmt(c.save)+'</div></div>'
+  +'<div class="mh-card" data-mh="go" data-s="cash" role="button"><small>'+L('Cash left','النقد المتبقي')+' ⇄</small><div class="mh-gold">'+fmt(c.net)+'</div></div></div>'
+  +'<button class="mh-cta" data-mh="go" data-s="record">+ '+L('Record','سجّل')+'</button>'
+  +(window.EDITION==='advanced'?'<button class="mh-cta navy" data-mh="statements">'+L('Full statements','القوائم الكاملة')+'</button>':'');
+ }else if(scr==='record'){
+  var kinds=[['Expense',L('Expense','مصروف')],['Income',L('Income','دخل')],['Save',L('Save','ادّخر')],['Pay loan',L('Pay loan','سدّد قرضًا')]];
+  var cats=[['Food',L('Food','طعام')],['Transport',L('Transport','مواصلات')],['Back home',L('Back home','للوطن')],['Other',L('Other','أخرى')]];
+  h=top(L('RECORD','تسجيل'))+'<h2 class="mh-h">'+L('What happened?','ماذا حدث؟')+'</h2>'
+  +'<div class="mh-wi">WI: '+L('Choose type, amount, category, then Save.','اختر النوع والمبلغ والفئة ثم احفظ.')+'</div>'+'<div class="mh-chips">'+kinds.map(function(k){return '<button class="mh-chip'+(kind===k[0]?' on':'')+'" data-mh="kind" data-v="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'
+  +'<div class="mh-amount"><small>'+L('AMOUNT','المبلغ')+'</small><div>'+(amt?fmt(+amt):'0')+'</div></div>'
+  +'<div class="mh-chips">'+cats.map(function(k){return '<button class="mh-chip'+(cat===k[0]?' on':'')+'" data-mh="cat" data-v="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'
+  +'<div class="mh-keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return '<button data-mh="key" data-v="'+k+'">'+k+'</button>'}).join('')+'</div>'
+  +'<button class="mh-cta" data-mh="save">'+L('Save','حفظ')+' ✓</button>';
+ }else if(scr==='budget'){
+  function row(lab,v,pct,cls){return '<div class="mh-row"><div class="r"><span>'+lab+'</span><span>'+fmt(v)+'</span></div><div class="mh-bar"><i class="'+cls+'" style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div></div>'}
+  h=top(L('BUDGET','الميزانية'))+'<div class="mh-wi">WI: '+L('Import template. Check the three bars.','استورد القالب. تحقق من الأشرطة الثلاثة.')+'</div>'+'<h2 class="mh-h">'+L('Template first','القالب أولًا')+'</h2><p class="mh-hint">'+L('Set up in Excel. Import once.','جهّز في إكسل. استورد مرة واحدة.')+'</p>'
+  +'<button class="mh-cta navy" data-mh="import">⬆ '+L('Import Excel template','استورد قالب إكسل')+'</button>'
+  +'<button class="mh-cta goldb" data-mh="blank">⬇ '+L('Download blank template','نزّل القالب الفارغ')+'</button>'
+  +row(L('Income','الدخل'),c.inc,100,'')+row(L('Saved first','ادّخر أولًا'),c.save,c.inc?c.save/c.inc*100:0,'g')+row(L('Spend','الإنفاق'),c.spend,c.inc?c.spend/c.inc*100:0,'n')
+  +'<div class="mh-note">'+L('Edit in Excel. Import again.','عدّل في إكسل. استورد مجددًا.')+'</div>';
+ }else if(scr==='cash'){
+  var op2=opening(),openC=(+op2.bank||0)+cum(s.y,s.m-1).net,closeC=openC+c.net;
+  function crow(lab,v,cls){return '<div class="mh-row"><div class="r"><span>'+lab+'</span><span class="'+cls+'">'+(v>0?'+':'')+fmt(v)+'</span></div></div>'}
+  h=top(L('CASH FLOW','التدفق النقدي'))+'<div class="mh-wi">WI: '+L('See where your cash went.','شاهد أين ذهب نقدك.')+'</div>'+'<div class="mh-hero"><small>'+L('NET CASH THIS MONTH','صافي نقد هذا الشهر')+'</small><div class="mh-big">'+(c.net>0?'+':'')+fmt(c.net)+'</div><p>'+L('Money left after saving first','المال المتبقي بعد الادخار أولًا')+'</p></div>'
+  +crow(L('Operating','التشغيل'),c.sur,'mh-green')+crow(L('Investing','الاستثمار'),-c.a,'')+crow(L('Financing','التمويل'),-(c.r+c.c),'')
+  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Opening cash','نقد أول الشهر')+'</small><div>'+fmt(openC)+'</div></div>'
+  +'<div class="mh-card"><small>'+L('Closing cash','نقد آخر الشهر')+'</small><div class="mh-green">'+fmt(closeC)+'</div></div></div>'
+  +'<div class="mh-note">'+L('Operating + Investing + Financing = Net cash.','التشغيل + الاستثمار + التمويل = صافي النقد.')+'</div>';
+ }else if(scr==='worth'){
+  var w=nw(s.y,s.m);
+  h=top(L('NET WORTH','صافي الثروة'))+'<div class="mh-wi">WI: '+L('What you own minus what you owe.','ما تملكه ناقص ما تدين به.')+'</div>'+'<div class="mh-hero"><small>'+L('YOU OWN MINUS YOU OWE','ما تملكه ناقص ما تدين به')+'</small><div class="mh-big">'+fmt(w.nw)+'</div><p>▲ +'+fmt(c.sur)+' '+L('this month','هذا الشهر')+'</p></div>'
+  +'<div class="mh-cards"><div class="mh-card"><small>'+L('Things I Own','ما أملكه')+'</small><div class="mh-green">'+fmt(w.own)+'</div></div>'
+  +'<div class="mh-card"><small>'+L('Loans I Owe','ما أدين به')+'</small><div>'+fmt(w.loans)+'</div></div></div>'
+  +'<div class="mh-row"><div class="r"><span>'+L('Dec','ديسمبر')+' '+s.y+' '+L('goal','الهدف')+'</span><span>'+fmt(w.dec)+'</span></div><div class="mh-bar"><i style="width:'+(w.dec>0?Math.max(0,Math.min(100,w.nw/w.dec*100)):0)+'%"></i></div></div>'
+  +'<div class="mh-row"><div class="r"><span>'+L('Emergency fund','صندوق الطوارئ')+'</span><span class="mh-green">'+fmt(w.emer)+'</span></div><div class="mh-bar"><i class="g" style="width:'+Math.max(0,Math.min(100,w.emer/143786*100))+'%"></i></div></div>'
+  +'<div class="mh-note">'+L('Full statements stay on desktop / Excel — phone shows the answer.','القوائم الكاملة على سطح المكتب / إكسل — الهاتف يعرض الجواب.')+'</div>';
+ }
+ el.innerHTML=h+nav();
+}
+function setMonth(d){var s=sel(),m=s.m+d,y=s.y;if(m<1){m=12;y--}if(m>12){m=1;y++}
+ var gy=document.getElementById('gYear'),gm=document.getElementById('gMonth');
+ if(gy&&[...gy.options].some(o=>+o.value===y))gy.value=y; if(gm)gm.value=m;
+ [gy,gm].forEach(function(x){if(x)x.dispatchEvent(new Event('change',{bubbles:true}))});render()}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-mh]');if(b){
+  var a=b.dataset.mh;
+  if(a==='go'){if(b.dataset.s==='more'){document.getElementById('mHome').classList.add('off');document.getElementById('mBack').classList.add('on');var w=document.getElementById('mWi');if(w){w.textContent='WI: '+L('Full app here. Phone home returns.','التطبيق الكامل هنا. الرئيسية تعيدك.');w.classList.add('on')}}else{scr=b.dataset.s;render()}}
+  else if(a==='prev')setMonth(-1);else if(a==='next')setMonth(1);
+  else if(a==='kind'){kind=b.dataset.v;render()}
+  else if(a==='cat'){cat=b.dataset.v;render()}
+  else if(a==='key'){var v=b.dataset.v;if(v==='⌫')amt=amt.slice(0,-1);else if(v!==''&&amt.length<9)amt=(amt+v).replace(/^0+(?=\d)/,'');render()}
+  else if(a==='save'){try{sessionStorage.setItem('mhRecord',JSON.stringify({kind:kind,cat:cat,amount:+amt||0}))}catch(x){} if(typeof mdOpen==='function')mdOpen('type')}
+  else if(a==='statements'){document.getElementById('mHome').classList.add('off');document.getElementById('mBack').classList.add('on');var w=document.getElementById('mWi');if(w){w.textContent='WI: '+L('Full app here. Phone home returns.','التطبيق الكامل هنا. الرئيسية تعيدك.');w.classList.add('on')};if(typeof showView==='function')showView('statements')}
+  else if(a==='import'){if(typeof syPickFile==='function')syPickFile()}
+  else if(a==='blank'){if(typeof simoDl==='function')simoDl('blank')}
+  return;
+ }
+ if(e.target.id==='mBack'){document.getElementById('mHome').classList.remove('off');document.getElementById('mBack').classList.remove('on');var w=document.getElementById('mWi');if(w)w.classList.remove('on');render()}
+});
+addEventListener('load',function(){setTimeout(render,800)});
+setTimeout(render,1200);
+})();
 </script>
 </body>
 </html>
