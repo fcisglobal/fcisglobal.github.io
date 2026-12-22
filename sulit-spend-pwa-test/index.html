@@ -12258,11 +12258,7 @@ var ow=document.getElementById("msWorth");if(ow&&window.MutationObserver)new Mut
 /* printable worksheets */
 window.kaiPrintWs=function(id){var el=document.getElementById(id);if(!el)return;var w=window.open("","_blank");if(!w)return;
  var dir=document.documentElement.dir||"ltr";
- w.document.write('<!doctype html><html dir="'+dir+'"><head><meta charset="utf-8"><title>Sulit Spend worksheet</title><style>body{font-family:Calibri,Arial,sans-serif;margin:28px;color:#222}h1{font-size:21px;color:#0d1f3c}p{color:#555}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#0d1f3c;color:#fff}td{height:28px}</style></head><body><h1>'+el.querySelector(".kai-ws-t").innerHTML+'</h1><p>'+el.querySelector(".kai-ws-h p").innerHTML+'</p>'+el.querySelector("table").outerHTML+'<p style="margin-top:18px;font-size:13px">Sulit Spend · FCIS · fcisglobal.github.io</p><div id="pwaTestBadge" style="position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:99999;background:#0d1f3c;color:#f5c542;font:700 11px system-ui;padding:5px 8px;opacity:.94;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)">PWA TEST <button aria-label="Dismiss" onclick="document.getElementById('pwaTestBadge').remove()" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">×</button></div>
-<script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW registration failed',e);});}
-</script>
-</body></html>');
+ w.document.write('<!doctype html><html dir="'+dir+'"><head><meta charset="utf-8"><title>Sulit Spend worksheet</title><style>body{font-family:Calibri,Arial,sans-serif;margin:28px;color:#222}h1{font-size:21px;color:#0d1f3c}p{color:#555}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#0d1f3c;color:#fff}td{height:28px}</style></head><body><h1>'+el.querySelector(".kai-ws-t").innerHTML+'</h1><p>'+el.querySelector(".kai-ws-h p").innerHTML+'</p>'+el.querySelector("table").outerHTML+'<p style="margin-top:18px;font-size:13px">Sulit Spend · FCIS · fcisglobal.github.io</p><\/body><\/html>');
  w.document.close();w.focus();setTimeout(function(){w.print()},300);};
 /* Commitments: entered once, with their real schedules. v2 (11 Dec 2026): each commitment pays one Budget item
    (one of the Restricted, Committed or Assigned items of the frozen classification); that item's Budget and Forecast
@@ -16317,6 +16313,10 @@ queue();
   window.scrollTo({top:Math.max(0,top-8),behavior:'smooth'});
  });
 })();
+</script>
+<div id="pwaTestBadge" style="position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:99999;background:#0d1f3c;color:#f5c542;font:700 11px system-ui;padding:5px 8px;opacity:.94;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)">PWA TEST <button aria-label="Dismiss" onclick="document.getElementById('pwaTestBadge').remove()" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">×</button></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW registration failed',e);});}
 </script>
 </body>
 </html>
