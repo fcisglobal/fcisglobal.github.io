@@ -15812,6 +15812,30 @@ if(!window.__salnW){
        return isFinite(v)?Math.max(0,v):0;
      }catch(e){return 0}
    }
+   /* Committed is a flow: the Capital row follows the global period selector
+      (Walter, 22 Dec 2026) — MoM = selected month, YTD = Jan to selected
+      month, Year = Jan-Dec. Balances above stay month-end, never summed.
+      The simulator monthly contribution stays the monthly amount. */
+   function committedMonth(id,mm){
+     var mon=0,has=false;
+     try{((typeof PF!=="undefined"&&PF&&PF.commit)||[]).forEach(function(c){
+       if(c.item!==id)return; has=true;
+       var k=y*12+mm-((+c.sy||y)*12+(+c.sm||1))+1, n=+c.n||0;
+       if(k>=1&&(n===0||k<=n))mon+=+c.amt||0;
+     })}catch(e){}
+     if(!has){try{
+       var rec=((PF.data[y]||{})[mm])||{}, o=null;
+       if(typeof pfMode!=="undefined"&&(pfMode==="a"||pfMode==="b"))o=rec[pfMode];
+       else if(typeof pfMode!=="undefined"&&pfMode==="f")o=(rec.a&&Object.keys(rec.a).length)?rec.a:(rec.fc||rec.b);
+       else o=(rec.a&&Object.keys(rec.a).length)?rec.a:((rec.f&&Object.keys(rec.f).length)?rec.f:rec.b);
+       if(o&&o.x&&o.x[id]!=null)mon=+o.x[id]||0;
+     }catch(e){}}
+     return mon;
+   }
+   var perKind=(typeof fwPeriod!=="undefined"&&(fwPeriod==="ytd"||fwPeriod==="year"))?fwPeriod:"mom";
+   var perMonths=perKind==="year"?[1,2,3,4,5,6,7,8,9,10,11,12]:perKind==="ytd"?Array.from({length:m},function(_,i){return i+1}):[m];
+   var perRet=0,perPlan=0;
+   perMonths.forEach(function(mm){perRet+=committedMonth("retire",mm);perPlan+=committedMonth("eduhomepen",mm)});
    var cr=committed("retire"),cp=committed("eduhomepen");
    var rb=ownBal("retirement savings"),pb=ownBal("savings plan account");
    if(rb===null)rb=cr.paid;   /* no Things line: capital paid in so far */
@@ -15819,7 +15843,8 @@ if(!window.__salnW){
    var ro=oweBal("retirement savings"),po=oweBal("savings plan account");
    return {y:y,m:m,retBal:rb,planBal:pb,capital:rb+pb,retOwe:ro,planOwe:po,
            owe:ro+po,net:(rb-ro)+(pb-po),retNet:rb-ro,planNet:pb-po,
-           retMon:cr.mon,planMon:cp.mon,monthly:cr.mon+cp.mon};
+           retMon:cr.mon,planMon:cp.mon,monthly:cr.mon+cp.mon,
+           perKind:perKind,perCount:perMonths.length,perRet:perRet,perPlan:perPlan,perTotal:perRet+perPlan};
  }
  function simFmt(v){return Math.round(v).toLocaleString("en-US")}
  function simNote(linked){
@@ -15870,11 +15895,12 @@ if(!window.__salnW){
      row("<b>Net Capital Invested</b> (own − owe) — simulator starting amount","<b>صافي رأس المال المستثمر</b> (ما تملكه − ما عليك) — المبلغ المبدئي في المحاكي",c.net,true)+
      row("&nbsp;&nbsp;of which: Retirement Savings net","&nbsp;&nbsp;منه: صافي مدخرات التقاعد",c.retNet)+
      row("&nbsp;&nbsp;of which: Savings Plan Account net","&nbsp;&nbsp;منه: صافي حساب خطة الادخار",c.planNet)+
-     row("Committed monthly ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") — monthly growth of the net, simulator monthly contribution","المساهمة الشهرية الملتزم بها ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") — النمو الشهري للصافي، المساهمة الشهرية في المحاكي",c.monthly);
+     row("Committed — selected period total ("+(c.perKind==="ytd"?("YTD Jan–"+mon+" "+c.y):c.perKind==="year"?("Year "+c.y):("MoM "+mon+" "+c.y))+": Retirement "+simFmt(c.perRet)+" + Savings Plan "+simFmt(c.perPlan)+") — growth of the net in the period; monthly "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") stays the simulator monthly contribution",
+         "الملتزم به — مجموع الفترة المحددة ("+(c.perKind==="ytd"?("منذ بداية السنة يناير–"+mon+" "+c.y):c.perKind==="year"?("السنة "+c.y):("شهري "+mon+" "+c.y))+": التقاعد "+simFmt(c.perRet)+" + خطة الادخار "+simFmt(c.perPlan)+") — نمو الصافي في الفترة؛ والشهري "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") يبقى المساهمة الشهرية في المحاكي",c.perTotal);
    var note=document.getElementById("nwCapNote");
    if(note)note.textContent=ar()
-     ?("المصدر: ما أملكه والقروض عليّ للشهر المحدد ("+mon+" "+c.y+"). غيّر الشهر أو السنة في الأعلى ويتحرك الجدول. دفعاتك الملتزم بها تخفض القروض كل شهر، فيرتفع الصافي بالمبلغ نفسه.")
-     :("Source: Things I Own and Loans I Owe for the selected month ("+mon+" "+c.y+"). Change the month or year above and the table moves. Your committed payments lower the loans each month, so the net rises by the same amount.");
+     ?("المصدر: ما أملكه والقروض عليّ في نهاية الشهر المحدد ("+mon+" "+c.y+")؛ وصف الملتزم به تدفق يتبع شهري / منذ بداية السنة / السنة في الأعلى. غيّر الشهر أو السنة أو الفترة ويتحرك الجدول. دفعاتك الملتزم بها تخفض القروض كل شهر، فيرتفع الصافي بالمبلغ نفسه.")
+     :("Source: Things I Own and Loans I Owe at the selected month-end ("+mon+" "+c.y+"); the Committed row is a flow and follows MoM / YTD / Year above. Change the month, year or period and the table moves. Your committed payments lower the loans each month, so the net rises by the same amount.");
  }
  function inject(){
    var gc=document.getElementById("growthChart");
