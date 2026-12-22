@@ -3328,10 +3328,27 @@ function render(){
  var r2=function(v){return Math.round((+v||0)*100)/100};var _od=ssSyncOpeningFromLists();try{var _sm=ssStartMY(),_sme=$('msStartMonth'),_sye=$('msStartYear'),_sne=$('msStartNote'),_sar=(typeof lang!=='undefined'&&lang==='ar')||document.documentElement.lang==='ar';if(_sme)_sme.value=String(_sm.m);if(_sye)_sye.value=_sm.y;if(_sne)_sne.textContent=_sar?('الأرصدة الافتتاحية هي أرصدتك قبل '+ssStartLabel(true)+'. تاريخ البداية في «ما أملكه» و«ما أدين به» هو اليوم الذي يسبق شهر البداية ('+ssStartDateISO()+') — المنطق نفسه في الاثنين، ويمكن تغييره لكل سطر.'):('Opening balance date: '+ssStartDateISO()+' → first movement month: '+ssStartLabel(false)+'. Example: opening balances at 31 Jan 2027 → first movement month Feb 2027 (set 2 above), so Jan movement is not counted twice. Opening balances are your balances before '+ssStartLabel(false)+'. Months before your start month are blank and inactive (grey, “before start”) in the Planner, Commitments, Cash Flow, Net Worth, Things I Own, Loans I Owe and Balance Sheet — opening is shown once, in Value at start / Opening, never repeated month by month — movement counts only from '+ssStartLabel(false)+', so nothing is counted twice. The Start date in Things I Own and Loans I Owe is the day before your start month — the same logic in both, editable per line.')}catch(e){}$('msOpenBank').value=r2(S.opening.bank);$('msOpenSavings').value=r2(S.opening.savings);$('msOpenThings').value=r2(S.opening.things);var _efEl=$('msOpenEmergency');if(_efEl)_efEl.value=r2(S.opening.emergency);$('msOpenLoans').value=r2(S.opening.loans);var _ar=(typeof lang!=='undefined'&&lang==='ar')||document.documentElement.lang==='ar';$('msOpenThings').readOnly=!!_od.ownN;$('msOpenThings').title=_od.ownN?(_ar?'من قائمة ما أملكه — عدّل الأسطر هناك':'From the Things I Own list — edit the lines there'):'';$('msOpenLoans').readOnly=!!_od.oweN;$('msOpenLoans').title=_od.oweN?(_ar?'من قائمة القروض عليّ — عدّل الأسطر هناك':'From the Loans I Owe list — edit the lines there'):'';try{var _w=$('msStartWarn'),_starts=[];if(typeof PF!=='undefined'&&PF){(PF.own||[]).concat(PF.owe||[]).forEach(function(it){if(it.start)_starts.push(it.start)})}_starts.sort();var _max=_starts[_starts.length-1]||'',_first=_sm.y+'-'+(_sm.m<10?'0':'')+_sm.m+'-01';if(_w){if(_max&&_max>=_first){var _ny=+_max.slice(0,4),_nm=+_max.slice(5,7)+1;if(_nm>12){_nm=1;_ny++}var _sug=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][_nm-1]+' '+_ny;_w.style.color='#b5443a';_w.textContent=_sar?('⚠ عدم تطابق تاريخ الافتتاح: تاريخ بداية في «ما أملكه/ما أدين به» هو '+_max+'، داخل أول شهر حركة أو بعده. إذا كانت الأرصدة الافتتاحية في نهاية يناير، فاجعل أول شهر حركة فبراير. المقترح: '+_sug+'.'):('⚠ Opening-date mismatch: a Things I Own / Loans I Owe Start date is '+_max+', inside or after your first movement month. If opening balances are at Jan month-end, set first movement month to Feb. Suggested first movement month: '+_sug+'.')}else{_w.style.color='#15976f';_w.textContent=_sar?('✓ تاريخ الرصيد الافتتاحي '+ssStartDateISO()+' ← أول شهر حركة '+ssStartLabel(true)+'.'):('✓ Opening balance date '+ssStartDateISO()+' → first movement month '+ssStartLabel(false)+'.')}}}catch(e){}var _tie=$('msOpenTie');if(_tie)_tie.textContent=_ar?('مرتبط: البنك/الادخار ← نقد التدفق النقدي الافتتاحي وقائمة المركز المالي وقمرة القيادة. ما أملكه: مجموع القائمة الافتتاحي '+fmt(_od.own)+' = الإجمالي ✓ الفرق 0. القروض: مجموع أصول القائمة '+fmt(_od.owe)+' = الإجمالي ✓ الفرق 0. صندوق الطوارئ داخل ما أملكه.'):('Linked: Bank/Savings → Cash Flow opening, Balance Sheet Cash/Savings, Cockpit Cash on Hand/Savings Balance. Things I Own detail opening '+fmt(_od.own)+' = total ✓ Difference 0. Loans I Owe detail principals '+fmt(_od.owe)+' = total ✓ Difference 0. Emergency Fund inside Things. Opening net worth feeds Net Worth and Cockpit; Planner income and expenses are unchanged.');try{ssOpenDetailRender()}catch(e){}
 
  var st=monthStats(S.month);
- $('msNwMonth').textContent=S.month;$('msInvMonth').textContent=S.month;try{if(window.rfRender)window.rfRender()}catch(e){}
- var own=st.end.bank+st.end.savings+st.end.things, owe=st.end.loans, worth=own-owe;
+ $('msInvMonth').textContent=S.month;try{if(window.rfRender)window.rfRender()}catch(e){}
+ /* Net Worth (SALN) selectors (Walter, 22 Dec 2026): month + Actual/Budget/Forecast,
+    Actual left, Budget middle, Forecast right — same order as Cockpit/Financial Statements.
+    Actual = Record Once balances; Budget/Forecast = planner series (bafSeries). */
+ if(!window.msNwState)window.msNwState={month:null,basis:'a'};
+ window.msNwSetMonth=function(v){if(v)window.msNwState.month=v;render()};
+ window.msNwSetBasis=function(k){window.msNwState.basis=(k==='b'||k==='f')?k:'a';render()};
+ var _nwM=window.msNwState.month||S.month,_nwK=window.msNwState.basis||'a',_nwEnd=null,_nwAr=(typeof lang!=='undefined'&&lang==='ar')||document.documentElement.lang==='ar';
+ if(_nwK==='a'){_nwEnd=monthStats(_nwM).end}
+ else{try{var _keepY=(typeof pfYear!=='undefined')?pfYear:null;if(_keepY!==null)pfYear=+_nwM.slice(0,4);
+   var _ser=(typeof window.bafSeries==='function')?window.bafSeries(_nwK):null,_e=_ser&&_ser[+_nwM.slice(5,7)-1];
+   if(_keepY!==null)pfYear=_keepY;
+   if(_e)_nwEnd={bank:_e.end,savings:_e.send,things:_e.things,loans:_e.loans};}catch(e){try{if(typeof pfYear!=='undefined'&&_keepY!==null)pfYear=_keepY}catch(_){}}}
+ if(!_nwEnd)_nwEnd=monthStats(_nwM).end;
+ var _nwInp=$('msNwSelMonth');if(_nwInp&&_nwInp.value!==_nwM)_nwInp.value=_nwM;
+ document.querySelectorAll('[data-msnwbasis]').forEach(function(b){var on=b.getAttribute('data-msnwbasis')===_nwK;b.className=on?'on':'';b.setAttribute('aria-pressed',String(on))});
+ var _nwBadge=$('msNwBasisBadge');if(_nwBadge){_nwBadge.className='fs-badge fs-b-'+_nwK;_nwBadge.textContent=_nwK==='b'?(_nwAr?'الميزانية · الخطة من مخطط ميزانيتك':'BUDGET · the plan from your Budget planner'):_nwK==='f'?(_nwAr?'التوقع · الفعلي حيث سُجّل، والميزانية لبقية الأشهر':'FORECAST · actual where recorded, budget for the rest'):(_nwAr?'الفعلي · ما سجّلته في «سجّل مرة واحدة»':'ACTUAL · what you recorded in Record Once')}
+ $('msNwMonth').textContent=_nwM;
+ var own=_nwEnd.bank+_nwEnd.savings+_nwEnd.things, owe=_nwEnd.loans, worth=own-owe;
  $('msOwn').textContent=fmt(own);$('msOwe').textContent=fmt(owe);$('msWorth').textContent=fmt(worth);
- $('msOwnDetail').textContent='Cash '+fmt(st.end.bank)+' · Savings '+fmt(st.end.savings)+' · Things '+fmt(st.end.things)+' — minus loans '+fmt(owe)+'.';
+ $('msOwnDetail').textContent=(_nwAr?'النقد ':'Cash ')+fmt(_nwEnd.bank)+' · '+(_nwAr?'الادخار ':'Savings ')+fmt(_nwEnd.savings)+' · '+(_nwAr?'ما أملكه ':'Things ')+fmt(_nwEnd.things)+' — '+(_nwAr?'ناقص القروض ':'minus loans ')+fmt(owe)+'.';
  var funds=st.end.bank+st.end.savings, free=funds+(st.savOut||0)-(st.savInv||0);
 
  var avail=free;
@@ -4253,6 +4270,13 @@ details.ms-open{margin:10px 0} details.ms-open summary{cursor:pointer;font-weigh
 <div class="ms-panel">
   <span class="ms-step">PANEL 3 · SECTION 3 — BUILD · WINDOW 2</span>
   <h3>Your net worth at month end</h3>
+  <div class="ms-nw-sel" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px">
+   <label style="font-weight:700"><span data-ar="الشهر">Month</span> <input type="month" id="msNwSelMonth" onchange="msNwSetMonth(this.value)" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"></label>
+   <div class="fs-sl" role="group" aria-label="Show Actual, Budget or Forecast" style="margin:0">
+    <button type="button" data-msnwbasis="a" onclick="msNwSetBasis('a')"><span data-ar="الفعلي">Actual</span></button><button type="button" data-msnwbasis="b" onclick="msNwSetBasis('b')"><span data-ar="الميزانية">Budget</span></button><button type="button" data-msnwbasis="f" onclick="msNwSetBasis('f')"><span data-ar="التوقع">Forecast</span></button>
+    <span class="fs-badge" id="msNwBasisBadge"></span>
+   </div>
+  </div>
   <div class="ms-eq">
    <div class="ms-cell"><div class="k">WHAT I OWN</div><div class="v" id="msOwn">–</div></div>
    <div class="ms-op">−</div>
@@ -4260,7 +4284,7 @@ details.ms-open{margin:10px 0} details.ms-open summary{cursor:pointer;font-weigh
    <div class="ms-op">=</div>
    <div class="ms-cell hero"><div class="k">WHAT I'M WORTH</div><div class="v" id="msWorth">–</div></div>
   </div>
-  <p class="ms-sub">Showing month: <b id="msNwMonth"></b> — change the month or record entries in Personal Budgeting (Panel 1).</p><p class="ms-sub" id="msOwnDetail"></p><p class="ms-sub kai-why" id="msNwWhy"></p>
+  <p class="ms-sub">Showing month: <b id="msNwMonth"></b> — use the Month and Actual / Budget / Forecast selectors above.</p><p class="ms-sub" id="msOwnDetail"></p><p class="ms-sub kai-why" id="msNwWhy"></p>
   <p class="ms-sub" data-ar="المقيّد والملتزم به والمخصّص قامت بعملها بالفعل في المخطّط: خفّضت ما عليك وبنت ما تملكه. لا يُحجز شيء مرة أخرى هنا.">Restricted, Committed and Assigned already did their work in the Planner: they reduced what you owe and built what you own. Nothing is reserved again here.</p>
  </div>
   <div style="margin-top:14px"><button class="ms-btn gold" type="button" onclick="showView('investments')">Continue → Panel 4: Available for Investment (Session 4)</button></div>
@@ -12204,7 +12228,9 @@ function hbp(){var a=+(document.getElementById("hbpA")||{}).value||0,n=+(documen
 /* Panel 3: why net worth changed */
 function nwWhy(){var el=document.getElementById("msNwWhy");if(!el)return;var S;try{S=JSON.parse(localStorage.getItem("fcisSmartSpendSystemV2")||"null")}catch(e){S=null}
  if(!S||!S.txs||!S.opening){el.textContent="";return}
- var m=S.month||new Date().toISOString().slice(0,7),cur=S.cur||"$";
+ var m=(window.msNwState&&window.msNwState.month)||S.month||new Date().toISOString().slice(0,7),cur=S.cur||"$",_k=(window.msNwState&&window.msNwState.basis)||"a"; /* nw-why-selectors */
+ if(_k!=="a"){try{var _ky=(typeof pfYear!=="undefined")?pfYear:null;if(_ky!==null)pfYear=+m.slice(0,4);var _ser=(typeof window.bafSeries==="function")?window.bafSeries(_k):null,_e=_ser&&_ser[+m.slice(5,7)-1];if(_ky!==null)pfYear=_ky;
+  if(_e){var _f=function(v){return (v<0?"\u2212":"")+cur+" "+nf(Math.abs(v))};el.innerHTML=L("<b>Why your net worth changed ("+(_k==="b"?"Budget":"Forecast")+"), "+m+":</b> from "+_f(_e.nwo)+" to "+_f(_e.nw)+", a change of "+_f(_e.chg)+" \u2014 from your Budget planner for this month.","<b>\u0633\u0628\u0628 \u062a\u063a\u064a\u0651\u0631 \u0635\u0627\u0641\u064a \u062b\u0631\u0648\u062a\u0643 ("+(_k==="b"?"\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629":"\u0627\u0644\u062a\u0648\u0642\u0639")+")\u060c "+m+":</b> \u0645\u0646 "+_f(_e.nwo)+" \u0625\u0644\u0649 "+_f(_e.nw)+"\u060c \u0623\u064a \u062a\u063a\u064a\u0651\u0631 \u0642\u062f\u0631\u0647 "+_f(_e.chg)+" \u2014 \u0645\u0646 \u0645\u062e\u0637\u0637 \u0645\u064a\u0632\u0627\u0646\u064a\u062a\u0643 \u0644\u0647\u0630\u0627 \u0627\u0644\u0634\u0647\u0631.");return}}catch(e){}}
  function eff(tx){var d={bank:0,savings:0,things:0,loans:0},A=+tx.amount||0,I=+tx.interest||0;
   if(tx.from==="bank")d.bank-=A;else if(tx.from==="savings")d.savings-=A;else if(tx.from==="things")d.things-=A;else if(tx.from==="loans")d.loans+=A;
   if(tx.to==="bank")d.bank+=A;else if(tx.to==="savings")d.savings+=A;else if(tx.to==="things")d.things+=A;else if(tx.to==="loans")d.loans-=(A-I);return d}
