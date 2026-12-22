@@ -4171,7 +4171,7 @@ details.ms-open{margin:10px 0} details.ms-open summary{cursor:pointer;font-weigh
  </div>
  <div class="section-head">
   <div class="section-icon"><svg class="ic" data-i="scale"></svg></div>
-  <div><div class="eyebrow" data-ar="صافي الثروة (SALN) · تبويب رأس المال">Net Worth (SALN) · Capital tab</div>
+  <div><div class="eyebrow" data-ar="صافي الثروة (SALN) · رأس المال">Net Worth (SALN) · Capital</div>
   <h2 data-ar="رأس المال المستثمر: ما تملكه ناقص القروض المقابلة">Capital Invested: what you own minus the loans against it</h2></div>
  </div>
  <p data-ar="لمدخرات التقاعد وحساب خطة الادخار قروض مقابلة في «القروض عليّ» بالأسماء نفسها. رأس مالك الحقيقي المستثمر هو الصافي: ما تملكه ناقص ما عليك مقابلهما. هذا الصافي هو المبلغ المبدئي في محاكي نمو الاستثمار.">Retirement Savings and Savings Plan Account have corresponding loans in <b>Loans I Owe</b> under the same names. Your real capital invested is the <b>net</b>: what you own minus what you owe against them. That net is the starting amount in the Investment Growth Simulator.</p>
@@ -15735,7 +15735,7 @@ if(!window.__salnW){
   ruleDonut1:["Your Planner — Fixed = Needs, Variable = Wants, Total savings (Restricted + Committed + Assigned), selected period.","مخططك — الثابتة = الاحتياجات، المتغيرة = الرغبات، إجمالي الادخار، للفترة المحددة."],
   ruleDonut2:["Your Planner — Fixed = Needs, Variable = Wants, Total savings, selected period.","مخططك — الثابتة = الاحتياجات، المتغيرة = الرغبات، إجمالي الادخار، للفترة المحددة."],
   balBox:["Your Planner — income in vs expenses + savings out, selected period. The beam tilts with your figures.","مخططك — الدخل مقابل المصروفات والادخار، للفترة المحددة. يميل الميزان مع أرقامك."],
-  growthChart:["The four simulator boxes above — starting amount, monthly contribution, return, years. Use the button to start from your Net Capital Invested: Retirement Savings + Savings Plan Account in Things I Own, minus the corresponding Loans I Owe against them (Net Worth · Capital tab) — not Available for Investment, which moves month to month.","مربعات المحاكاة الأربعة أعلاه — المبلغ المبدئي والمساهمة الشهرية والعائد والسنوات. استخدم الزر للبدء من صافي رأس مالك المستثمر: مدخرات التقاعد + حساب خطة الادخار في ما تملكه، ناقص القروض المقابلة لهما (صافي الثروة · تبويب رأس المال) — لا المتاح للاستثمار الذي يتغيّر من شهر لآخر."]
+  growthChart:["The four simulator boxes above — starting amount, monthly contribution, return, years. Use the button to start from your Net Capital Invested: Retirement Savings + Savings Plan Account in Things I Own, minus the corresponding Loans I Owe against them (Net Worth · Capital) — not Available for Investment, which moves month to month.","مربعات المحاكاة الأربعة أعلاه — المبلغ المبدئي والمساهمة الشهرية والعائد والسنوات. استخدم الزر للبدء من صافي رأس مالك المستثمر: مدخرات التقاعد + حساب خطة الادخار في ما تملكه، ناقص القروض المقابلة لهما (صافي الثروة · رأس المال) — لا المتاح للاستثمار الذي يتغيّر من شهر لآخر."]
  };
  function ar(){try{return (typeof lang!=="undefined"&&lang==="ar")}catch(e){return false}}
  function addSrc(el,en,arTxt,key){
@@ -15832,8 +15832,8 @@ if(!window.__salnW){
    var cur=(typeof currency!=="undefined")?currency:"";
    if(c.capital>0||c.monthly>0){
      note.textContent=ar()
-       ?((linked?"مرتبط الآن. ":"")+"صافي رأس المال المستثمر ("+mon+" "+c.y+"، صافي الثروة · تبويب رأس المال): ما تملكه "+simFmt(c.capital)+" (مدخرات التقاعد "+simFmt(c.retBal)+" + حساب خطة الادخار "+simFmt(c.planBal)+") − القروض المقابلة "+simFmt(c.owe)+" ("+simFmt(c.retOwe)+" + "+simFmt(c.planOwe)+") = الصافي "+simFmt(c.net)+" "+cur+" — المبلغ المبدئي. المساهمة الشهرية الملتزم بها: "+simFmt(c.retMon)+" + "+simFmt(c.planMon)+" = "+simFmt(c.monthly)+" "+cur+"، وهي النمو الشهري للصافي. عدّل أي مربع بحرية بعد ذلك.")
-       :((linked?"Linked now. ":"")+"Net Capital Invested ("+mon+" "+c.y+", Net Worth · Capital tab): Things I Own "+simFmt(c.capital)+" (Retirement Savings "+simFmt(c.retBal)+" + Savings Plan Account "+simFmt(c.planBal)+") − corresponding Loans I Owe "+simFmt(c.owe)+" ("+simFmt(c.retOwe)+" + "+simFmt(c.planOwe)+") = net "+simFmt(c.net)+" "+cur+" — the starting amount. Committed monthly: "+simFmt(c.retMon)+" + "+simFmt(c.planMon)+" = "+simFmt(c.monthly)+" "+cur+", the monthly growth of the net. Edit any box freely after that.");
+       ?((linked?"مرتبط الآن. ":"")+"صافي رأس المال المستثمر ("+mon+" "+c.y+"، صافي الثروة · رأس المال): ما تملكه "+simFmt(c.capital)+" (مدخرات التقاعد "+simFmt(c.retBal)+" + حساب خطة الادخار "+simFmt(c.planBal)+") − القروض المقابلة "+simFmt(c.owe)+" ("+simFmt(c.retOwe)+" + "+simFmt(c.planOwe)+") = الصافي "+simFmt(c.net)+" "+cur+" — المبلغ المبدئي. المساهمة الشهرية الملتزم بها: "+simFmt(c.retMon)+" + "+simFmt(c.planMon)+" = "+simFmt(c.monthly)+" "+cur+"، وهي النمو الشهري للصافي. عدّل أي مربع بحرية بعد ذلك.")
+       :((linked?"Linked now. ":"")+"Net Capital Invested ("+mon+" "+c.y+", Net Worth · Capital): Things I Own "+simFmt(c.capital)+" (Retirement Savings "+simFmt(c.retBal)+" + Savings Plan Account "+simFmt(c.planBal)+") − corresponding Loans I Owe "+simFmt(c.owe)+" ("+simFmt(c.retOwe)+" + "+simFmt(c.planOwe)+") = net "+simFmt(c.net)+" "+cur+" — the starting amount. Committed monthly: "+simFmt(c.retMon)+" + "+simFmt(c.planMon)+" = "+simFmt(c.monthly)+" "+cur+", the monthly growth of the net. Edit any box freely after that.");
    }else{
      note.textContent=ar()
        ?"صافي رأس المال المستثمر صفر حاليًا — أضف مدخرات التقاعد وحساب خطة الادخار في «ما أملكه» والقروض المقابلة لهما في «القروض عليّ»، أو اكتب مبالغك في المربعات."
