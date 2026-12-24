@@ -13728,30 +13728,135 @@ function fsReviewData(){
  slides.meta={anchor:anchor,yr:yr};
  return slides;
 }
+function fsAccent(L){L=String(L||"");
+ if(/loan|watch|negative|below|debt load|قروض|تنبيه|سلبي|دون|عبء/i.test(L))return"coral";
+ if(/cash|liquidity|النقد|السيولة/i.test(L))return"gold";
+ return"green"}
+function fsInsightsHtml(lines){
+ return '<ul class="fr-insights">'+lines.map(function(L){
+  var t=fsEsc(L).replace(/^([^:：]{2,70}[:：])\s*/,"<b>$1</b> ");
+  return '<li class="fr-ins fr-'+fsAccent(L)+'">'+t+'</li>'}).join("")+'</ul>'}
+function fsRect(x,y,cx,cy,fill,round){
+ return '<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Shape"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="'+(round?"roundRect":"rect")+'"><a:avLst>'+(round?'<a:gd name="adj" fmla="val 6000"/>':"")+'</a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:style><a:lnRef idx="0"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="0"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>'}
+function fsBarXml(x,y,cx,cy,fill){
+ return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+(++fsShId)+'" name="Bar"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="0" bandRow="0"><a:tableStyleId>{5940675A-B579-460E-94D1-54222C63F5AA}</a:tableStyleId></a:tblPr><a:tblGrid><a:gridCol w="'+cx+'"/></a:tblGrid><a:tr h="'+cy+'"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'}
+function fsCardXml(x,y,cx,cy,accent,text,sz,bold,color){
+ var aw=90000;
+ function cell(w,fill,txt){
+  return '<a:tc><a:txBody><a:bodyPr vert="ctr"/><a:lstStyle/><a:p><a:pPr algn="l"/><a:r><a:rPr lang="en-US" sz="'+sz+'"'+(bold?' b="1"':'')+' dirty="0"><a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>'+fsEsc(txt)+'</a:t></a:r></a:p></a:txBody><a:tcPr marL="228600" marR="228600" marT="76200" marB="76200" vert="ctr"><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill></a:tcPr></a:tc>'}
+ return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+(++fsShId)+'" name="Card"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="0" bandRow="0"><a:tableStyleId>{5940675A-B579-460E-94D1-54222C63F5AA}</a:tableStyleId></a:tblPr><a:tblGrid><a:gridCol w="'+aw+'"/><a:gridCol w="'+(cx-aw)+'"/></a:tblGrid><a:tr h="'+cy+'">'+cell(aw,accent,"")+cell(cx-aw,"F6F9FD",text)+'</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'}
+function fsBox(x,y,cx,cy,fill,line,round){
+ return '<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Card"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="'+(round?"roundRect":"rect")+'"><a:avLst>'+(round?'<a:gd name="adj" fmla="val 4500"/>':"")+'</a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill>'+(line?'<a:ln w="9525"><a:solidFill><a:srgbClr val="'+line+'"/></a:solidFill></a:ln>':'<a:ln><a:noFill/></a:ln>')+'</p:spPr><p:style><a:lnRef idx="0"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="0"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>'}
+function fsNumDot(x,y,d,n,fill){
+ return '<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Num"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+d+'" cy="'+d+'"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:style><a:lnRef idx="0"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="0"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style><p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="1300" b="1" dirty="0"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>'+n+'</a:t></a:r></a:p></p:txBody></p:sp>'}
 function fsTxBox(x,y,cx,cy,paras,center){
- var ps=paras.map(function(p){return '<a:p><a:pPr algn="'+(center?'ctr':'l')+'" spcAft="'+(p.spc==null?1100:p.spc)+'"/><a:r><a:rPr lang="en-US" sz="'+p.sz+'"'+(p.b?' b="1"':'')+' dirty="0">'+(p.c?'<a:solidFill><a:srgbClr val="'+p.c+'"/></a:solidFill>':'')+'</a:rPr><a:t>'+fsEsc(p.t)+'</a:t></a:r></a:p>'}).join('');
- return '<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prsGeom prst="rect"><a:avLst/></a:prsGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+ps+'</p:txBody></p:sp>';
+ var ps=paras.map(function(p){return '<a:p><a:pPr algn="'+(center===true?'ctr':(center||'l'))+'" spcAft="'+(p.spc==null?1100:p.spc)+'"/><a:r><a:rPr lang="en-US" sz="'+p.sz+'"'+(p.b?' b="1"':'')+' dirty="0">'+(p.c?'<a:solidFill><a:srgbClr val="'+p.c+'"/></a:solidFill>':'')+'<a:latin typeface="Calibri"/></a:rPr><a:t>'+fsEsc(p.t)+'</a:t></a:r></a:p>'}).join('');
+ return '<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+ps+'</p:txBody></p:sp>';
 }
 function fsTblXml(x,y,cx,tab){
  var widths=tab.w.map(function(f){return Math.round(cx*f)}),grid=widths.map(function(wd){return '<a:gridCol w="'+wd+'"/>'}).join('');
- function row(cells,header,band){return '<a:tr h="'+(header?400000:320000)+'">'+cells.map(function(c,ci){var fill=header?'0D1F3C':(band?'F6F9FD':'FFFFFF');return '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="'+(ci===0?'l':'r')+'"/><a:r><a:rPr lang="en-US" sz="1150"'+(header?' b="1"':'')+' dirty="0"><a:solidFill><a:srgbClr val="'+(header?'FFFFFF':'22354D')+'"/></a:solidFill></a:rPr><a:t>'+fsEsc(c)+'</a:t></a:r></a:p></a:txBody><a:tcPr horzOverflow="overflow"><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill></a:tcPr></a:tc>'}).join('')+'</a:tr>'}
+ function isTot(c){return /^(SURPLUS|NET WORTH|Total|الفائض|صافي الثروة|إجمالي)/.test(String(c||""))}
+ function row(cells,header,band){
+  var tot=!header&&isTot(cells[0]);
+  return '<a:tr h="'+(header?440000:400000)+'">'+cells.map(function(c,ci){
+   var s=String(c==null?"":c);
+   var fill=header?'4169D8':(tot?'E8EEF9':(band?'F4F7FC':'FFFFFF'));
+   var col=header?'FFFFFF':(tot&&ci===0?'00008B':(ci>0&&s.charAt(0)==='+'?'1E8A5A':(ci>0&&/^[−-]/.test(s)?'C0003C':'000000')));
+   return '<a:tc><a:txBody><a:bodyPr vert="ctr"/><a:lstStyle/><a:p><a:pPr algn="'+(ci===0||(ci===1&&(tab.head[1]==='Page'||tab.head[1]==='الصفحة'))?'l':'r')+'"/><a:r><a:rPr lang="en-US" sz="'+(header?1150:1250)+'"'+((header||tot||ci===0||col!=='000000')?' b="1"':'')+' dirty="0"><a:solidFill><a:srgbClr val="'+col+'"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>'+fsEsc(s)+'</a:t></a:r></a:p></a:txBody><a:tcPr marL="127000" marR="127000" marT="38100" marB="38100" vert="ctr"><a:lnB><a:solidFill><a:srgbClr val="D0D7E8"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill></a:tcPr></a:tc>'}).join('')+'</a:tr>'}
  var trs=row(tab.head,1,0)+tab.rows.map(function(r,i){return row(r,0,i%2===1)}).join('');
- return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+(++fsShId)+'" name="Table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+(400000+tab.rows.length*320000)+'"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="0"><a:tableStyleId>{5940675A-B579-460E-94D1-54222C63F5AA}</a:tableStyleId></a:tblPr><a:tblGrid>'+grid+'</a:tblGrid>'+trs+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
+ return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+(++fsShId)+'" name="Table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+(440000+tab.rows.length*400000)+'"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="0"><a:tableStyleId>{5940675A-B579-460E-94D1-54222C63F5AA}</a:tableStyleId></a:tblPr><a:tblGrid>'+grid+'</a:tblGrid>'+trs+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
 }
 function fsSlideXml(s,idx,total){
- fsShId=1;var shapes="";
+ fsShId=1;var shapes="",W=12192000,Hh=6858000;
+ var DB="00008B",RB="4169D8",GOLD="E8B34B",MAG="D40055",GRN="1E8A5A",AMB="C47F17";
  if(s.cover){
-  shapes+='<p:sp><p:nvSpPr><p:cNvPr id="'+(++fsShId)+'" name="Accent"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="1500000"/><a:ext cx="2200000" cy="91440"/></a:xfrm><a:prsGeom prst="rect"><a:avLst/></a:prsGeom><a:solidFill><a:srgbClr val="F1B74C"/></a:solidFill></p:spPr></p:sp>';
-  shapes+=fsTxBox(457200,1750000,11200000,1100000,[{t:s.t,sz:4400,b:1,c:"0D1F3C",spc:0}]);
-  shapes+=fsTxBox(457200,3000000,11200000,2200000,s.lines.map(function(L){return {t:L,sz:1800,c:"5B6D85",spc:1600}}));
+  var X=780000;
+  shapes+=fsTxBox(X,1980000,10600000,380000,[{t:fsL("Sulit Spend · Personal Finance","سوليت سبند · المالية الشخصية"),sz:1400,c:"C7D2F0",spc:0}]);
+  shapes+=fsTxBox(X,2380000,10600000,950000,[{t:s.t,sz:4400,b:1,c:"FFFFFF",spc:0}]);
+  shapes+=fsTxBox(X,3450000,10600000,1500000,s.lines.map(function(L,i){
+   return {t:L,sz:i===0?1900:(i===1?1500:1300),b:i===0,c:i===0?"FFFFFF":(i===1?GOLD:"C7D2F0"),spc:1500}}));
+  shapes+=fsTxBox(X,6180000,10600000,340000,[{t:fsL("Sulit Spend · Plan. Manage. Build.","سوليت سبند · خطط. أدر. ابنِ."),sz:1050,c:"C7D2F0",spc:0}]);
  } else {
-  shapes+=fsTxBox(457200,228600,11200000,800000,[{t:s.t,sz:2600,b:1,c:"0D1F3C",spc:0}]);
-  var y=1250000;
-  if(s.table){shapes+=fsTblXml(457200,y,11200000,s.table);y+=400000+s.table.rows.length*320000+250000}
-  if(s.lines&&s.lines.length){shapes+=fsTxBox(457200,y,11200000,4200000,s.lines.map(function(L){return {t:"•  "+L,sz:1500,spc:1300}}))}
-  shapes+=fsTxBox(457200,6450000,11200000,300000,[{t:fsL("Sulit Spend · Financial Review","سوليت سبند · المراجعة المالية")+"   ·   "+(idx+1)+" / "+total,sz:1000,c:"8396B3",spc:0}]);
+  var X=420000,CW=11352000;
+  shapes+=fsRect(0,0,W,920000,DB);
+  shapes+=fsTxBox(X,90000,7600000,280000,[{t:fsL("Sulit Spend · Financial Review","سوليت سبند · المراجعة المالية"),sz:1000,c:"B9C6EA",spc:0}]);
+  shapes+=fsTxBox(X,360000,8600000,520000,[{t:s.t,sz:2350,b:1,c:"FFFFFF",spc:0}]);
+  shapes+=fsTxBox(9200000,110000,2572000,640000,[
+   {t:fsL("Year to date · Actual","منذ بداية العام · فعلي"),sz:1050,c:"FFFFFF",spc:500},
+   {t:fsL("Your money, reviewed like a business","أموالك، تُراجَع كعمل تجاري"),sz:1050,c:GOLD,spc:0}],"r");
+  var y=1180000,bodyB=6320000;
+  function footer(){
+   shapes+=fsTxBox(X,6450000,8200000,300000,[{t:fsL("Source: Sulit Spend · your recorded data","المصدر: سوليت سبند · بياناتك المسجلة"),sz:950,c:"7A8699",spc:0}]);
+   shapes+=fsTxBox(10200000,6450000,1572000,300000,[{t:(idx+1)+" / "+total,sz:950,c:"7A8699",spc:0}],"r");
+  }
+  if(idx===1&&s.lines){
+   var rows=s.lines.map(function(L,i){
+    var m=String(L).match(/^\s*\d+\s*·\s*(.*)$/);
+    return [String(i+1),m?m[1]:L,String(i+3)]});
+   var tab={head:[fsL("Section","القسم"),fsL("Page","الصفحة"),fsL("Slide","الشريحة")],rows:rows,w:[0.14,0.66,0.20]};
+   var th=440000+rows.length*400000;
+   shapes+=fsBox(X,y,CW,th+360000,"FFFFFF","D0D7E8",1);
+   shapes+=fsTblXml(X+180000,y+180000,CW-360000,tab);
+  } else if(idx===2&&s.lines&&s.lines.length){
+   var head=s.lines[0],rest=s.lines.slice(1);
+   shapes+=fsBox(X,y,CW,980000,DB,null,1);
+   shapes+=fsRect(X+60000,y, CW-120000,52000,MAG);
+   shapes+=fsTxBox(X+300000,y+110000,CW-600000,300000,[{t:fsL("THE HEADLINE","العنوان الرئيسي"),sz:1050,b:1,c:GOLD,spc:0}]);
+   shapes+=fsTxBox(X+300000,y+400000,CW-600000,540000,[{t:head,sz:1750,b:1,c:"FFFFFF",spc:0}]);
+   y+=1180000;
+   var n=Math.max(rest.length,1),cols=n>3?3:n,rowsN=Math.ceil(n/cols);
+   var gap=220000,cw2=(CW-gap*(cols-1))/cols,ch=(bodyB-y-gap*(rowsN-1))/rowsN;
+   rest.forEach(function(L,i){
+    var cxp=X+(i%cols)*(cw2+gap),cyp=y+Math.floor(i/cols)*(ch+gap);
+    var acc=fsAccent(L),col=acc==="coral"?MAG:(acc==="gold"?AMB:GRN);
+    shapes+=fsBox(cxp,cyp,cw2,ch,"FFFFFF","D0D7E8",1);
+    shapes+=fsRect(cxp,cyp+70000,62000,ch-140000,col);
+    shapes+=fsNumDot(cxp+220000,cyp+220000,360000,i+1,DB);
+    shapes+=fsTxBox(cxp+700000,cyp+220000,cw2-920000,ch-420000,[{t:L,sz:1400,b:1,c:"1A1A1A",spc:0}]);
+   });
+  } else if(idx===3&&s.table){
+   var trows=s.table.rows,n2=trows.length,cols2=4,rows2=Math.ceil(n2/cols2);
+   var gap2=220000,tw=(CW-gap2*(cols2-1))/cols2,th2=(bodyB-y-gap2*(rows2-1))/rows2;
+   trows.forEach(function(r,i){
+    var cxp=X+(i%cols2)*(tw+gap2),cyp=y+Math.floor(i/cols2)*(th2+gap2);
+    var bw=String(r[3]||""),lab=String(r[0]||"");
+    var col=bw.charAt(0)==="+"?GRN:(/^[−-]/.test(bw)?MAG:(/loan|قروض/i.test(lab)?MAG:(/cash|النقد/i.test(lab)?AMB:GRN)));
+    shapes+=fsBox(cxp,cyp,tw,th2,"FFFFFF","D0D7E8",1);
+    shapes+=fsRect(cxp,cyp+70000,62000,th2-140000,col);
+    shapes+=fsTxBox(cxp+240000,cyp+200000,tw-420000,340000,[{t:String(r[0]).toUpperCase(),sz:1050,b:1,c:"5B6D85",spc:0}]);
+    shapes+=fsTxBox(cxp+240000,cyp+560000,tw-420000,620000,[{t:String(r[2]),sz:2700,b:1,c:"000000",spc:0}]);
+    shapes+=fsTxBox(cxp+240000,cyp+th2-760000,tw-420000,640000,[
+     {t:s.table.head[1]+": "+r[1],sz:1150,c:"5B6D85",spc:500},
+     {t:s.table.head[3]+": "+bw,sz:1150,b:1,c:col,spc:0}]);
+   });
+  } else if(s.table){
+   var th3=440000+s.table.rows.length*400000;
+   var noteH=(s.lines&&s.lines.length)?560000:0;
+   shapes+=fsBox(X,y,CW,th3+360000,"FFFFFF","D0D7E8",1);
+   shapes+=fsTblXml(X+180000,y+180000,CW-360000,s.table);
+   if(noteH)shapes+=fsTxBox(X,y+th3+520000,CW,noteH,s.lines.map(function(L){return {t:L,sz:1250,c:"5B6D85",spc:700}}));
+  } else if(s.lines&&s.lines.length){
+   var lw=3900000,rx=X+lw+260000,rw=CW-lw-260000;
+   shapes+=fsBox(X,y,lw,bodyB-y,"FFFFFF","D0D7E8",1);
+   shapes+=fsTxBox(X+280000,y+260000,lw-560000,420000,[{t:s.t,sz:1600,b:1,c:DB,spc:0}]);
+   shapes+=fsTxBox(X+280000,y+760000,lw-560000,bodyB-y-1000000,[{t:s.lines[0],sz:1350,c:"1A1A1A",spc:0}]);
+   var rest2=s.lines.slice(1);
+   if(!rest2.length)rest2=[s.lines[0]];
+   var gap3=200000,ph=(bodyB-y-gap3*(rest2.length-1))/rest2.length;
+   rest2.forEach(function(L,i){
+    var cyp=y+i*(ph+gap3);
+    var acc=fsAccent(L),col=acc==="coral"?MAG:(acc==="gold"?AMB:GRN);
+    shapes+=fsBox(rx,cyp,rw,ph,DB,null,1);
+    shapes+=fsRect(rx+60000,cyp,rw-120000,52000,MAG);
+    shapes+=fsNumDot(rx+260000,cyp+240000,340000,i+1,RB);
+    shapes+=fsTxBox(rx+760000,cyp+240000,rw-1020000,ph-440000,[{t:L,sz:1400,c:"FFFFFF",spc:0}]);
+    shapes+=fsRect(rx+260000,cyp+ph-180000,900000,60000,col);
+   });
+  }
+  footer();
  }
- return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+shapes+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+ var bg='<p:bg><p:bgPr><a:solidFill><a:srgbClr val="'+(s.cover?DB:"F2F2F2")+'"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld>'+bg+'<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" cy="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+shapes+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
 }
 var FS_PPTX_MASTER='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>';
 var FS_PPTX_LAYOUT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
@@ -13786,14 +13891,26 @@ function fsDownloadPptx(){
 }
 window.fsDownloadPptx=fsDownloadPptx;window.fsBuildPptxBytes=fsBuildPptxBytes;
 function fsTblHtml(tab){
- return '<div class="fs-mbs-wrap"><table class="fs-mbs"><thead><tr>'+tab.head.map(function(c){return '<th>'+fsEsc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+tab.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+fsEsc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+ var cols=(tab.w||[]).map(function(f){return '<col style="width:'+Math.round(f*100)+'%">'}).join("");
+ function isTot(c){return /^(SURPLUS|NET WORTH|Total|الفائض|صافي الثروة|إجمالي)/.test(String(c||""))}
+ return '<div class="fr-tblwrap"><table class="fr-tbl">'+(cols?'<colgroup>'+cols+'</colgroup>':"")
+  +'<thead><tr>'+tab.head.map(function(c){return '<th>'+fsEsc(c)+'</th>'}).join("")+'</tr></thead><tbody>'
+  +tab.rows.map(function(r){
+    return '<tr'+(isTot(r[0])?' class="fr-tot"':"")+'>'+r.map(function(c,ci){
+     var s=String(c==null?"":c),cls=ci>0&&s.charAt(0)==="+"?"fr-pos":(ci>0&&/^[−-]/.test(s)?"fr-neg":"");
+     return '<td'+(cls?' class="'+cls+'"':"")+'>'+fsEsc(s)+'</td>'}).join("")+'</tr>'}).join("")
+  +'</tbody></table></div>';
 }
 var fsPptSel=0;
 function fsSlideCard(s,i){
- var h='<h4 class="ow-h">'+(i+1)+". "+fsEsc(s.t)+'</h4>';
+ if(s.cover){
+  return '<div class="fr-cover"><span class="fr-eyebrow">Sulit Spend</span><h4>'+fsEsc(s.t)+'</h4>'
+   +(s.lines||[]).map(function(L){return '<p>'+fsEsc(L)+'</p>'}).join("")+'</div>';
+ }
+ var h='<div class="fr-card"><div class="fr-card-h"><span class="fr-chip">'+(i+1)+'</span><h4>'+fsEsc(s.t)+'</h4></div>';
  if(s.table)h+=fsTblHtml(s.table);
- if(s.lines)h+='<p class="ow-note">'+s.lines.map(fsEsc).join('<br>')+'</p>';
- return h;
+ if(s.lines&&s.lines.length)h+=(s.table?'<p class="ow-note" style="margin-top:14px">'+s.lines.map(fsEsc).join("<br>")+'</p>':fsInsightsHtml(s.lines));
+ return h+'</div>';
 }
 window.fsPptGo=function(n){fsPptSel=n;var p=document.getElementById("fsPanel");if(p)p.innerHTML=fsRenderPpt()};
 function fsRenderPpt(){
@@ -13810,9 +13927,9 @@ function fsRenderPpt(){
   [fsL("Glossary","المسرد"),"glossary"],
   [fsL("About this Report","حول هذا التقرير"),9]];
  if(!side[fsPptSel]||typeof side[fsPptSel][1]!=="number")fsPptSel=0;
- var h='<h3 class="ow-h">'+fsL("Financial Review — PowerPoint","المراجعة المالية — باوربوينت")+'</h3>';
- h+='<p class="ow-note">'+fsL("Your monthly Financial Review — read it here section by section, or download the full deck. Built from your recorded Actuals for the selected period.","مراجعتك المالية الشهرية — اقرأها هنا قسمًا قسمًا، أو نزّل العرض الكامل. تُبنى من فعليّاتك المسجلة للفترة المحددة.")+'</p>';
- h+='<p><button type="button" class="btn" onclick="fsDownloadPptx()">'+fsL("Download PowerPoint","نزّل العرض")+'</button></p>';
+ var h='<div class="fr-head"><div class="fr-head-tx"><span class="fr-eyebrow">Sulit Spend · Actual</span><h3 class="fr-title">'+fsL("Financial Review — PowerPoint","المراجعة المالية — باوربوينت")+'</h3>';
+ h+='<p class="fr-note">'+fsL("Your monthly Financial Review — read it here section by section, or download the full deck. Built from your recorded Actuals for the selected period.","مراجعتك المالية الشهرية — اقرأها هنا قسمًا قسمًا، أو نزّل العرض الكامل. تُبنى من فعليّاتك المسجلة للفترة المحددة.")+'</p>';
+ h+='</div><div class="fr-actions"><button type="button" class="btn fr-dl" onclick="fsDownloadPptx()">↓ '+fsL("Download PowerPoint","نزّل العرض")+'</button></div></div>';
  h+='<div class="fs-reader"><div class="fs-side">';
  side.forEach(function(e,i){
   if(typeof e[1]==="number")h+='<button type="button" class="'+(i===fsPptSel?"on":"")+'" onclick="fsPptGo('+i+')">'+fsEsc(e[0])+'</button>';
@@ -13828,11 +13945,17 @@ function fsRenderPpt(){
 function fsRenderReview(){
  var host=document.getElementById("cxReview");if(!host)return;
  var slides=fsReviewData(),km=slides[2],kpi=slides[3],mt=slides.meta||{anchor:1,yr:""};
- var h='<h3 class="ow-h">'+fsL("Financial Review — ","المراجعة المالية — ")+fsL(MNEN[mt.anchor-1],MNAR[mt.anchor-1])+" "+mt.yr+'</h3>';
- h+='<p class="ow-note">'+fsL("Your month reviewed like a business: the key messages and scorecard from your Financial Review. Download the full deck as PowerPoint, or open it in Financial Statements.","شهرك يُراجَع كعمل تجاري: الرسائل الرئيسية وبطاقة المؤشرات من مراجعتك المالية. نزّل العرض الكامل باوربوينت، أو افتحه في القوائم المالية.")+'</p>';
- if(km&&km.lines)h+='<p class="ow-note">'+km.lines.map(fsEsc).join('<br>')+'</p>';
- if(kpi&&kpi.table)h+=fsTblHtml(kpi.table);
- h+='<p><button type="button" class="btn" onclick="fsDownloadPptx()">'+fsL("Download PowerPoint","نزّل العرض")+'</button> <button type="button" class="btn light" onclick="showView(\'statements\');fsSetTab(\'ppt\')">'+fsL("Open the full review","افتح المراجعة الكاملة")+'</button></p>';
+ var h='<div class="fr-head"><div class="fr-head-tx"><span class="fr-eyebrow">Sulit Spend · Actual</span>'
+  +'<h3 class="fr-title">'+fsL("Financial Review — ","المراجعة المالية — ")+fsL(MNEN[mt.anchor-1],MNAR[mt.anchor-1])+" "+mt.yr+'</h3>'
+  +'<p class="fr-note">'+fsL("Your month reviewed like a business: the key messages and scorecard from your Financial Review. Download the full deck as PowerPoint, or open it in Financial Statements.","شهرك يُراجَع كعمل تجاري: الرسائل الرئيسية وبطاقة المؤشرات من مراجعتك المالية. نزّل العرض الكامل باوربوينت، أو افتحه في القوائم المالية.")+'</p></div>'
+  +'<div class="fr-actions"><button type="button" class="btn fr-dl" onclick="fsDownloadPptx()">↓ '+fsL("Download PowerPoint","نزّل العرض")+'</button>'
+  +' <button type="button" class="btn fr-open" onclick="showView(\'statements\');fsSetTab(\'ppt\')">'+fsL("Open the full review","افتح المراجعة الكاملة")+'</button></div></div>';
+ if(km&&km.lines&&km.lines.length){
+  h+='<div class="fr-sec">'+fsL("Key messages","الرسائل الرئيسية")+'</div>'+fsInsightsHtml(km.lines);
+ }
+ if(kpi&&kpi.table){
+  h+='<div class="fr-sec">'+fsL("KPI Scorecard","بطاقة مؤشرات الأداء")+'</div>'+fsTblHtml(kpi.table);
+ }
  host.innerHTML=h;
 }
 window.fsRenderReview=fsRenderReview;
@@ -14522,9 +14645,10 @@ html .pf-grid,html .cf-runt,html .cx-big{font-variant-numeric:tabular-nums}
    +'<p class="bo-note">'+T("Source: + My Data → Starting balances. Your start month below is Opening plus that month's movement, so its Things I Own / Loans I Owe differ from Opening by what the month built or paid down.","المصدر: + بياناتي ← الأرصدة الافتتاحية. شهر البداية أدناه هو الافتتاحي زائد حركة ذلك الشهر، لذا يختلف ما أملكه / القروض عليّ فيه عن الافتتاحي بمقدار ما بناه الشهر أو سدّده.")+'</p></div>'}
  function render(which){var box=document.getElementById("baf_"+which);if(!box||typeof PF==="undefined"||!PF)return;
   var B=series("b"),A=series("a"),F=series("f"),half=(typeof pfHalf!=="undefined"&&pfHalf===2)?2:1,months=half===1?[1,2,3,4,5,6]:[7,8,9,10,11,12];
-  var name={cf:T("Cash Flow","التدفق النقدي"),nw:T("Net Worth (SALN)","صافي الثروة (SALN)"),iv:T("Available for investment","المتاح للاستثمار")}[which];
+  var name={cf:T("Cash Flow","التدفق النقدي"),nw:T("Net Worth (SALN)","صافي الثروة (SALN)"),iv:T("Available for Investment","المتاح للاستثمار")}[which];
+  var win={cf:T("The First Window","النافذة الأولى"),nw:T("The Second Window","النافذة الثانية"),iv:T("The Third Window","النافذة الثالثة")}[which];
   var lines=which==="cf"?CFL:which==="nw"?NWL:IVL,yl=which==="cf"?T("Year","السنة"):T("Year-end","نهاية السنة"),yk=which==="cf"?"flow":"bal";
-  var h='<div class="section-head"><div class="section-icon"><svg class="ic" data-i="layers"></svg></div><div><div class="eyebrow">'+T("From your Budget planner","من مخطط ميزانيتك")+'</div><h2>'+T("Actual · Budget · Forecast","الفعلي · الميزانية · التوقع")+' — '+name+'</h2></div></div>'
+  var h='<div class="section-head"><div class="section-icon"><svg class="ic" data-i="layers"></svg></div><div><div class="eyebrow">'+T("From your Budget planner","من مخطط ميزانيتك")+'</div><h2>'+T("Actual · Budget · Forecast","الفعلي · الميزانية · التوقع")+' — '+name+' — '+win+'</h2></div></div>'
    +'<div class="baf-top"><p>'+T("How the amounts in your Budget planner move into "+name+": the plan, what really happened, and the forecast (actual where recorded, then your Forecast tab). Same rules as the SIMO Template: each planned line moves money by its type, from your starting balances; actual balances come from your recorded transactions.","كيف تنتقل مبالغ مخطط ميزانيتك إلى "+name+": الخطة، وما حدث فعلًا، والتوقع (الفعلي حيث سُجّل ثم تبويب التوقع). القواعد نفسها في قالب SIMO: كل بند مخطط يحرّك المال حسب نوعه بدءًا من أرصدتك الافتتاحية، والأرصدة الفعلية تأتي من معاملاتك المسجّلة.")+'</p>'
    +'<div class="baf-half" role="group"><button type="button" class="'+(half===1?"on":"")+'" onclick="pfSetHalf(1)"><b>H1</b> '+T("Jan – Jun","يناير – يونيو")+'</button><button type="button" class="'+(half===2?"on":"")+'" onclick="pfSetHalf(2)"><b>H2</b> '+T("Jul – Dec","يوليو – ديسمبر")+'</button></div></div>'
    +'<p class="baf-cap">'+cap()+'</p>';
@@ -15903,21 +16027,25 @@ if(!window.__salnW){
    var tb=document.querySelector("#nwCapTable tbody"); if(!tb)return;
    var c=simCapital(),cur=(typeof currency!=="undefined")?currency:"";
    var mon=new Date(c.y,c.m-1,1).toLocaleDateString(ar()?"ar-SA-u-ca-gregory-nu-latn":"en-US",{month:"short"});
-   function row(en,arTxt,v,bold){
-     return "<tr"+(bold?' style="font-weight:700"':"")+"><td>"+(ar()?arTxt:en)+"</td><td style=\"text-align:right\">"+simFmt(v)+" "+cur+"</td></tr>";
+   function row(en,arTxt,v,cls){
+     var neg=cls&&cls.indexOf("cap-neg")>=0;
+     return "<tr class=\""+(cls||"")+"\"><td>"+(ar()?arTxt:en)+"</td><td class=\"cap-amt\">"+(neg?"\u2212":"")+simFmt(Math.abs(v))+"</td></tr>";
    }
-   tb.innerHTML=
-     row("<b>Things I Own</b>","<b>ما أملكه</b>",c.capital,true)+
-     row("&nbsp;&nbsp;Retirement Savings","&nbsp;&nbsp;مدخرات التقاعد",c.retBal)+
-     row("&nbsp;&nbsp;Savings Plan Account","&nbsp;&nbsp;حساب خطة الادخار",c.planBal)+
-     row("<b>Loans I Owe against them</b>","<b>القروض عليّ مقابلتهما</b>",c.owe,true)+
-     row("&nbsp;&nbsp;Retirement Savings loan","&nbsp;&nbsp;قرض مدخرات التقاعد",c.retOwe)+
-     row("&nbsp;&nbsp;Savings Plan Account loan","&nbsp;&nbsp;قرض حساب خطة الادخار",c.planOwe)+
-     row("<b>Net Capital Invested</b> (own − owe) — simulator starting amount","<b>صافي رأس المال المستثمر</b> (ما تملكه − ما عليك) — المبلغ المبدئي في المحاكي",c.net,true)+
-     row("&nbsp;&nbsp;of which: Retirement Savings net","&nbsp;&nbsp;منه: صافي مدخرات التقاعد",c.retNet)+
-     row("&nbsp;&nbsp;of which: Savings Plan Account net","&nbsp;&nbsp;منه: صافي حساب خطة الادخار",c.planNet)+
-     row("Committed — selected period total ("+(c.perKind==="ytd"?("YTD Jan–"+mon+" "+c.y):c.perKind==="year"?("Year "+c.y):("MoM "+mon+" "+c.y))+": Retirement "+simFmt(c.perRet)+" + Savings Plan "+simFmt(c.perPlan)+") — growth of the net in the period; monthly "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") stays the simulator monthly contribution",
-         "الملتزم به — مجموع الفترة المحددة ("+(c.perKind==="ytd"?("منذ بداية السنة يناير–"+mon+" "+c.y):c.perKind==="year"?("السنة "+c.y):("شهري "+mon+" "+c.y))+": التقاعد "+simFmt(c.perRet)+" + خطة الادخار "+simFmt(c.perPlan)+") — نمو الصافي في الفترة؛ والشهري "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") يبقى المساهمة الشهرية في المحاكي",c.perTotal);
+   function capHead(){
+     return "<tr class=\"cap-head\"><td>"+(ar()?"رأس المال في نهاية الشهر المحدد — "+mon+" "+c.y:"Capital at selected month-end — "+mon+" "+c.y)+"</td><td class=\"cap-amt\">"+(ar()?"المبلغ":"Amount")+(cur?" ("+cur+")":"")+"</td></tr>";
+   }
+   tb.innerHTML=capHead()+
+     row("Things I Own","ما أملكه",c.capital,"cap-group")+
+     row("Retirement Savings","مدخرات التقاعد",c.retBal,"cap-detail")+
+     row("Savings Plan Account","حساب خطة الادخار",c.planBal,"cap-detail cap-last")+
+     row("Loans I Owe against them","القروض عليّ مقابلتهما",c.owe,"cap-group cap-owe cap-neg")+
+     row("Retirement Savings loan","قرض مدخرات التقاعد",c.retOwe,"cap-detail cap-neg")+
+     row("Savings Plan Account loan","قرض حساب خطة الادخار",c.planOwe,"cap-detail cap-last cap-neg")+
+     row("Net Capital Invested (own \u2212 owe)<span class=\"cap-note\">Simulator starting amount</span>","صافي رأس المال المستثمر (ما تملكه \u2212 ما عليك)<span class=\"cap-note\">المبلغ المبدئي في المحاكي</span>",c.net,"cap-net")+
+     row("of which: Retirement Savings net","منه: صافي مدخرات التقاعد",c.retNet,"cap-sub")+
+     row("of which: Savings Plan Account net","منه: صافي حساب خطة الادخار",c.planNet,"cap-sub")+
+     row("<b>Committed — selected period total</b><span class=\"cap-note\">("+(c.perKind==="ytd"?("YTD Jan–"+mon+" "+c.y):c.perKind==="year"?("Year "+c.y):("MoM "+mon+" "+c.y))+": Retirement "+simFmt(c.perRet)+" + Savings Plan "+simFmt(c.perPlan)+") — growth of the net in the period; monthly "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") stays the simulator monthly contribution</span>",
+         "<b>الملتزم به — مجموع الفترة المحددة</b><span class=\"cap-note\">("+(c.perKind==="ytd"?("منذ بداية السنة يناير–"+mon+" "+c.y):c.perKind==="year"?("السنة "+c.y):("شهري "+mon+" "+c.y))+": التقاعد "+simFmt(c.perRet)+" + خطة الادخار "+simFmt(c.perPlan)+") — نمو الصافي في الفترة؛ والشهري "+simFmt(c.monthly)+" ("+simFmt(c.retMon)+" + "+simFmt(c.planMon)+") يبقى المساهمة الشهرية في المحاكي</span>",c.perTotal,"cap-flow");
    var note=document.getElementById("nwCapNote");
    if(note)note.textContent=ar()
      ?("المصدر: ما أملكه والقروض عليّ في نهاية الشهر المحدد ("+mon+" "+c.y+")؛ وصف الملتزم به تدفق يتبع شهري / منذ بداية السنة / السنة في الأعلى. غيّر الشهر أو السنة أو الفترة ويتحرك الجدول. دفعاتك الملتزم بها تخفض القروض كل شهر، فيرتفع الصافي بالمبلغ نفسه.")
@@ -16323,7 +16451,7 @@ queue();
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW registration failed',e);});}
 </script>
-<style id="globalBasisCss">.fg-basis{display:inline-flex;gap:3px;background:var(--surface-2,#eef2f6);border:1px solid var(--line,#d8e0e9);border-radius:10px;padding:3px;flex-wrap:wrap}.fg-basis button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:inherit;font-weight:800;font-size:.9rem;color:var(--muted,#5b6b82);cursor:pointer;white-space:nowrap}.fg-basis button[aria-pressed="true"]{background:var(--navy,#0d1f3c);color:#fff}.fg-basis button[data-gbasis="a"][aria-pressed="true"]{background:var(--c-actual,#15976f)}.fg-basis button[data-gbasis="b"][aria-pressed="true"]{background:var(--c-budget,#183b68)}.fg-basis button[data-gbasis="f"][aria-pressed="true"]{background:#7c5cd6}.baf-slicer{display:block!important;margin:0 0 10px}.baf-slicer .pf-tabs button[data-pf]:not([data-pf="p"]){display:none!important}.pf-bar .pf-tabs button[data-pf]:not([data-pf="p"]){display:none!important}.fs-sl>button{display:none!important}</style><script id="globalBasisJs">/* Global Setup header: one Actual/Budget/Forecast slicer for every screen; the bar is placed on the money screens that did not already host it (overview, report, simo). */(function(){var bar=document.getElementById("fwGlobal");if(!bar)return;function sync(){var k=(typeof pfMode!=="undefined")?pfMode:"b";bar.querySelectorAll("[data-gbasis]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-gbasis")===k))})}function place(v){if(v!=="simo")return; /* Overview has no table: no global Period header there (Walter 23 Dec 2026) */var host=document.getElementById(v);if(!host)return;var anchor=host.querySelector(".ov-tabs")||host.querySelector("section.sheet");if(anchor&&bar.parentNode!==host)host.insertBefore(bar,anchor.nextSibling||null);else if(anchor&&bar.previousSibling!==anchor)host.insertBefore(bar,anchor.nextSibling||null)}var _s=window.showView;if(typeof _s==="function"){window.showView=function(v){var r=_s.apply(this,arguments);try{place(v);sync()}catch(e){}return r}}var _u=window.updateFramework;if(typeof _u==="function"){window.updateFramework=function(){var r=_u.apply(this,arguments);try{sync()}catch(e){}return r}}sync();})();</script><style id="cashBegCss">.cf-rg tr.cash-beg td{background:#FFD966!important;color:#3d2e00!important;font-weight:800}.cf-rg tr.cash-beg td.neg{color:#b3261e!important}html[data-theme="dark"] .cf-rg tr.cash-beg td{background:#6b5a1a!important;color:#fff3c4!important}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .cf-rg tr.cash-beg td{background:#6b5a1a!important;color:#fff3c4!important}}</style><style id="outputGreenCss">/* Light green = linked from another input table only; within-table sums unshaded, black fonts (Walter 22 Dec 2026) */#pfGrid input.cm-ro,input.cm-ro,input.ef-locked,.pf-legend .sw-cm,.cm-tag,.cf-rg tr.cash-beg td:nth-child(2),.baf tr.bb td:nth-child(2){background:#E2EFDA!important;color:#000!important}#pfGrid td.sel input.cm-ro,.cf-rg tr.cash-beg td.sel:nth-child(2),.baf tr.bb td.sel:nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-grid tr.calc td,.pf-grid tr.calc th,#pfGrid tr.calc td,#pfGrid tr.pg-subtotal td,#pfGrid td.pg-sum,.pf-grid .pg-tot,.pf-grid .pg-half,.pf-grid .pg-per,#pfGrid td.pg-tot,#pfGrid th.pg-tot,.pf-grid td.lock,#pfGrid td.sy-locked,#pfGrid td.sy-locked input,.cf-rg tr.cash td,.cf-rg tr.cash-beg td,.dk-table tr.dk-tot td,.cm-table tr.sub td,table.xl-grid tr.sub td,table.xl-grid tr.tot td,.fs-mbs tr.tot td,.baf tr.t td,.baf tr.k td,.baf td.hc,.baf tr.bb td,.cf-pvt tr.hl th,.cf-pvt tr.hl td,#msOpenDetail .ss-od-sub td,#msOpenDetail .ss-od-tot td{color:#000!important}.baf tr.t td,.baf tr.k td,.baf tr.bb td,.cf-rg tr.cash td,.cf-rg tr.cash-beg td,.dk-table tr.dk-tot td,.cm-table tr.sub td,table.xl-grid tr.sub td,table.xl-grid tr.tot td,.fs-mbs tr.tot td,.cf-pvt tr.hl th,.cf-pvt tr.hl td,#msOpenDetail .ss-od-sub td,#msOpenDetail .ss-od-tot td{background:transparent!important}.pf-grid tr.calc td,.pf-grid tr.calc th,#pfGrid tr.calc td,#pfGrid tr.pg-subtotal td{background:#f0ebdd!important}#pfGrid td.pg-sum{background:rgba(0,58,108,.04)!important}.pf-grid .pg-tot,.pf-grid .pg-half,.pf-grid .pg-per,#pfGrid td.pg-tot,#pfGrid th.pg-tot{background:#ece7da!important}.pf-grid td.lock,#pfGrid td.sy-locked,#pfGrid td.sy-locked input{background:#E9EDF2!important}.cf-rg tr.cash-beg td:nth-child(2),.baf tr.bb td:nth-child(2){background:#E2EFDA!important;color:#000!important}.cf-rg tr.cash-beg td.sel:nth-child(2),.baf tr.bb td.sel:nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-legend .sw-cm{border:1px solid #7fb069!important}.pf-legend .sw-tot{background:#ece7da!important;border:1px solid #cfc8b2!important}.baf td,.fs-mbs td,.pf-grid td,.cf-rg td,.cm-table td,.dk-table td,table.xl-grid td{color:#000!important}.pf-grid td.neg,.cf-rg td.neg,.baf td.neg{color:#b3261e!important}html[data-theme=dark] #pfGrid input.cm-ro ,html[data-theme=dark] input.cm-ro ,html[data-theme=dark] input.ef-locked ,html[data-theme=dark] .pf-legend .sw-cm ,html[data-theme=dark] .cm-tag ,html[data-theme=dark] .cf-rg tr.cash-beg td:nth-child(2) ,html[data-theme=dark] .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}html[data-theme=dark] .pf-grid tr.calc td ,html[data-theme=dark] .pf-grid tr.calc th ,html[data-theme=dark] #pfGrid tr.calc td ,html[data-theme=dark] #pfGrid tr.pg-subtotal td ,html[data-theme=dark] #pfGrid td.pg-sum ,html[data-theme=dark] .pf-grid .pg-tot ,html[data-theme=dark] .pf-grid .pg-half ,html[data-theme=dark] .pf-grid .pg-per ,html[data-theme=dark] #pfGrid td.pg-tot ,html[data-theme=dark] #pfGrid th.pg-tot ,html[data-theme=dark] .pf-grid td.lock ,html[data-theme=dark] #pfGrid td.sy-locked ,html[data-theme=dark] #pfGrid td.sy-locked input ,html[data-theme=dark] .cf-rg tr.cash td ,html[data-theme=dark] .cf-rg tr.cash-beg td ,html[data-theme=dark] .dk-table tr.dk-tot td ,html[data-theme=dark] .cm-table tr.sub td ,html[data-theme=dark] table.xl-grid tr.sub td ,html[data-theme=dark] table.xl-grid tr.tot td ,html[data-theme=dark] .fs-mbs tr.tot td ,html[data-theme=dark] .baf tr.t td ,html[data-theme=dark] .baf tr.k td ,html[data-theme=dark] .baf td.hc ,html[data-theme=dark] .baf tr.bb td ,html[data-theme=dark] .cf-pvt tr.hl th ,html[data-theme=dark] .cf-pvt tr.hl td ,html[data-theme=dark] #msOpenDetail .ss-od-sub td ,html[data-theme=dark] #msOpenDetail .ss-od-tot td{color:#e8eef5!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) #pfGrid input.cm-ro ,html:not([data-theme=light]) input.cm-ro ,html:not([data-theme=light]) input.ef-locked ,html:not([data-theme=light]) .pf-legend .sw-cm ,html:not([data-theme=light]) .cm-tag ,html:not([data-theme=light]) .cf-rg tr.cash-beg td:nth-child(2) ,html:not([data-theme=light]) .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}html:not([data-theme=light]) .pf-grid tr.calc td ,html:not([data-theme=light]) .pf-grid tr.calc th ,html:not([data-theme=light]) #pfGrid tr.calc td ,html:not([data-theme=light]) #pfGrid tr.pg-subtotal td ,html:not([data-theme=light]) #pfGrid td.pg-sum ,html:not([data-theme=light]) .pf-grid .pg-tot ,html:not([data-theme=light]) .pf-grid .pg-half ,html:not([data-theme=light]) .pf-grid .pg-per ,html:not([data-theme=light]) #pfGrid td.pg-tot ,html:not([data-theme=light]) #pfGrid th.pg-tot ,html:not([data-theme=light]) .pf-grid td.lock ,html:not([data-theme=light]) #pfGrid td.sy-locked ,html:not([data-theme=light]) #pfGrid td.sy-locked input ,html:not([data-theme=light]) .cf-rg tr.cash td ,html:not([data-theme=light]) .cf-rg tr.cash-beg td ,html:not([data-theme=light]) .dk-table tr.dk-tot td ,html:not([data-theme=light]) .cm-table tr.sub td ,html:not([data-theme=light]) table.xl-grid tr.sub td ,html:not([data-theme=light]) table.xl-grid tr.tot td ,html:not([data-theme=light]) .fs-mbs tr.tot td ,html:not([data-theme=light]) .baf tr.t td ,html:not([data-theme=light]) .baf tr.k td ,html:not([data-theme=light]) .baf td.hc ,html:not([data-theme=light]) .baf tr.bb td ,html:not([data-theme=light]) .cf-pvt tr.hl th ,html:not([data-theme=light]) .cf-pvt tr.hl td ,html:not([data-theme=light]) #msOpenDetail .ss-od-sub td ,html:not([data-theme=light]) #msOpenDetail .ss-od-tot td{color:#e8eef5!important}}</style><style id="selMonthColCss">/* Selected month: entire column highlighted, all tables (Walter 22 Dec 2026) */table th.ss-selcol:not(#ss-selcol-x){background:#e0b23a!important;color:#0d1f3c!important;font-weight:800;box-shadow:inset 0 -3px 0 #0d1f3c!important}table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.16)!important}table td.ss-selcol input,table td.ss-selcol select{box-shadow:inset 0 0 0 2px rgba(224,178,58,.65)!important}.cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),.baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#C6E0B4!important;color:#000!important}html[data-theme=dark] table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html[data-theme=dark] .cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),html[data-theme=dark] .baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html:not([data-theme=light]) .cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),html:not([data-theme=light]) .baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}}</style><style id="uniformColCss">/* Uniform column shading, no dark yellow (Walter 23 Dec 2026): every table body cell same ground; headers, selected-month gold, linked green and inputs keep their meaning */table:not(.xl-grid) td:not(#uniformColX),table:not(.xl-grid) tbody th:not(#uniformColX){background:transparent!important}table td.ss-selcol:not(#ss-selcol-x):not(#uniformColY){background:rgba(224,178,58,.16)!important}.cf-rg tr.cash-beg td:not(#uniformColY):nth-child(2),.baf tr.bb td:not(#uniformColY):nth-child(2){background:#E2EFDA!important;color:#000!important}.cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),.baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-legend .sw-tot{background:transparent!important;border:1px solid #b9c7d8!important}html[data-theme=dark] table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html[data-theme=dark] .cf-rg tr.cash-beg td:nth-child(2),html[data-theme=dark] .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html:not([data-theme=light]) .cf-rg tr.cash-beg td:nth-child(2),html:not([data-theme=light]) .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}}</style><script id="selMonthColJs">/* Selected-month column highlight (Walter 22 Dec 2026) */
+<style id="globalBasisCss">.fg-basis{display:inline-flex;gap:3px;background:var(--surface-2,#eef2f6);border:1px solid var(--line,#d8e0e9);border-radius:10px;padding:3px;flex-wrap:wrap}.fg-basis button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:inherit;font-weight:800;font-size:.9rem;color:var(--muted,#5b6b82);cursor:pointer;white-space:nowrap}.fg-basis button[aria-pressed="true"]{background:var(--navy,#0d1f3c);color:#fff}.fg-basis button[data-gbasis="a"][aria-pressed="true"]{background:var(--c-actual,#15976f)}.fg-basis button[data-gbasis="b"][aria-pressed="true"]{background:var(--c-budget,#183b68)}.fg-basis button[data-gbasis="f"][aria-pressed="true"]{background:#7c5cd6}.baf-slicer{display:block!important;margin:0 0 10px}.baf-slicer .pf-tabs button[data-pf]:not([data-pf="p"]){display:none!important}.pf-bar .pf-tabs button[data-pf]:not([data-pf="p"]){display:none!important}.fs-sl>button{display:none!important}</style><script id="globalBasisJs">/* Global Setup header: one Actual/Budget/Forecast slicer for every screen; the bar is placed on the money screens that did not already host it (overview, report, simo). */(function(){var bar=document.getElementById("fwGlobal");if(!bar)return;function sync(){var k=(typeof pfMode!=="undefined")?pfMode:"b";bar.querySelectorAll("[data-gbasis]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-gbasis")===k))})}function place(v){if(v!=="simo")return; /* Overview has no table: no global Period header there (Walter 23 Dec 2026) */var host=document.getElementById(v);if(!host)return;var anchor=host.querySelector(".ov-tabs")||host.querySelector("section.sheet");if(anchor&&bar.parentNode!==host)host.insertBefore(bar,anchor.nextSibling||null);else if(anchor&&bar.previousSibling!==anchor)host.insertBefore(bar,anchor.nextSibling||null)}var _s=window.showView;if(typeof _s==="function"){window.showView=function(v){var r=_s.apply(this,arguments);try{place(v);sync()}catch(e){}return r}}var _u=window.updateFramework;if(typeof _u==="function"){window.updateFramework=function(){var r=_u.apply(this,arguments);try{sync()}catch(e){}return r}}sync();})();</script><style id="cashBegCss">.cf-rg tr.cash-beg td{background:#FFD966!important;color:#3d2e00!important;font-weight:800}.cf-rg tr.cash-beg td.neg{color:#b3261e!important}html[data-theme="dark"] .cf-rg tr.cash-beg td{background:#6b5a1a!important;color:#fff3c4!important}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .cf-rg tr.cash-beg td{background:#6b5a1a!important;color:#fff3c4!important}}</style><style id="outputGreenCss">/* Light green = linked from another input table only; within-table sums unshaded, black fonts (Walter 22 Dec 2026) */#pfGrid input.cm-ro,input.cm-ro,input.ef-locked,.pf-legend .sw-cm,.cm-tag,.cf-rg tr.cash-beg td:nth-child(2),.baf tr.bb td:nth-child(2){background:#E2EFDA!important;color:#000!important}#pfGrid td.sel input.cm-ro,.cf-rg tr.cash-beg td.sel:nth-child(2),.baf tr.bb td.sel:nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-grid tr.calc td,.pf-grid tr.calc th,#pfGrid tr.calc td,#pfGrid tr.pg-subtotal td,#pfGrid td.pg-sum,.pf-grid .pg-tot,.pf-grid .pg-half,.pf-grid .pg-per,#pfGrid td.pg-tot,#pfGrid th.pg-tot,.pf-grid td.lock,#pfGrid td.sy-locked,#pfGrid td.sy-locked input,.cf-rg tr.cash td,.cf-rg tr.cash-beg td,.dk-table tr.dk-tot td,.cm-table tr.sub td,table.xl-grid tr.sub td,table.xl-grid tr.tot td,.fs-mbs tr.tot td,.baf tr.t td,.baf tr.k td,.baf td.hc,.baf tr.bb td,.cf-pvt tr.hl th,.cf-pvt tr.hl td,#msOpenDetail .ss-od-sub td,#msOpenDetail .ss-od-tot td{color:#000!important}.baf tr.t td,.baf tr.k td,.baf tr.bb td,.cf-rg tr.cash td,.cf-rg tr.cash-beg td,.dk-table tr.dk-tot td,.cm-table tr.sub td,table.xl-grid tr.sub td,table.xl-grid tr.tot td,.fs-mbs tr.tot td,.cf-pvt tr.hl th,.cf-pvt tr.hl td,#msOpenDetail .ss-od-sub td,#msOpenDetail .ss-od-tot td{background:transparent!important}.pf-grid tr.calc td,.pf-grid tr.calc th,#pfGrid tr.calc td,#pfGrid tr.pg-subtotal td{background:#f0ebdd!important}#pfGrid td.pg-sum{background:rgba(0,58,108,.04)!important}.pf-grid .pg-tot,.pf-grid .pg-half,.pf-grid .pg-per,#pfGrid td.pg-tot,#pfGrid th.pg-tot{background:#ece7da!important}.pf-grid td.lock,#pfGrid td.sy-locked,#pfGrid td.sy-locked input{background:#E9EDF2!important}.cf-rg tr.cash-beg td:nth-child(2),.baf tr.bb td:nth-child(2){background:#E2EFDA!important;color:#000!important}.cf-rg tr.cash-beg td.sel:nth-child(2),.baf tr.bb td.sel:nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-legend .sw-cm{border:1px solid #7fb069!important}.pf-legend .sw-tot{background:#ece7da!important;border:1px solid #cfc8b2!important}.baf td,.fs-mbs td,.pf-grid td,.cf-rg td,.cm-table td,.dk-table td,table.xl-grid td{color:#000!important}.pf-grid td.neg,.cf-rg td.neg,.baf td.neg{color:#b3261e!important}html[data-theme=dark] #pfGrid input.cm-ro ,html[data-theme=dark] input.cm-ro ,html[data-theme=dark] input.ef-locked ,html[data-theme=dark] .pf-legend .sw-cm ,html[data-theme=dark] .cm-tag ,html[data-theme=dark] .cf-rg tr.cash-beg td:nth-child(2) ,html[data-theme=dark] .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}html[data-theme=dark] .pf-grid tr.calc td ,html[data-theme=dark] .pf-grid tr.calc th ,html[data-theme=dark] #pfGrid tr.calc td ,html[data-theme=dark] #pfGrid tr.pg-subtotal td ,html[data-theme=dark] #pfGrid td.pg-sum ,html[data-theme=dark] .pf-grid .pg-tot ,html[data-theme=dark] .pf-grid .pg-half ,html[data-theme=dark] .pf-grid .pg-per ,html[data-theme=dark] #pfGrid td.pg-tot ,html[data-theme=dark] #pfGrid th.pg-tot ,html[data-theme=dark] .pf-grid td.lock ,html[data-theme=dark] #pfGrid td.sy-locked ,html[data-theme=dark] #pfGrid td.sy-locked input ,html[data-theme=dark] .cf-rg tr.cash td ,html[data-theme=dark] .cf-rg tr.cash-beg td ,html[data-theme=dark] .dk-table tr.dk-tot td ,html[data-theme=dark] .cm-table tr.sub td ,html[data-theme=dark] table.xl-grid tr.sub td ,html[data-theme=dark] table.xl-grid tr.tot td ,html[data-theme=dark] .fs-mbs tr.tot td ,html[data-theme=dark] .baf tr.t td ,html[data-theme=dark] .baf tr.k td ,html[data-theme=dark] .baf td.hc ,html[data-theme=dark] .baf tr.bb td ,html[data-theme=dark] .cf-pvt tr.hl th ,html[data-theme=dark] .cf-pvt tr.hl td ,html[data-theme=dark] #msOpenDetail .ss-od-sub td ,html[data-theme=dark] #msOpenDetail .ss-od-tot td{color:#e8eef5!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) #pfGrid input.cm-ro ,html:not([data-theme=light]) input.cm-ro ,html:not([data-theme=light]) input.ef-locked ,html:not([data-theme=light]) .pf-legend .sw-cm ,html:not([data-theme=light]) .cm-tag ,html:not([data-theme=light]) .cf-rg tr.cash-beg td:nth-child(2) ,html:not([data-theme=light]) .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}html:not([data-theme=light]) .pf-grid tr.calc td ,html:not([data-theme=light]) .pf-grid tr.calc th ,html:not([data-theme=light]) #pfGrid tr.calc td ,html:not([data-theme=light]) #pfGrid tr.pg-subtotal td ,html:not([data-theme=light]) #pfGrid td.pg-sum ,html:not([data-theme=light]) .pf-grid .pg-tot ,html:not([data-theme=light]) .pf-grid .pg-half ,html:not([data-theme=light]) .pf-grid .pg-per ,html:not([data-theme=light]) #pfGrid td.pg-tot ,html:not([data-theme=light]) #pfGrid th.pg-tot ,html:not([data-theme=light]) .pf-grid td.lock ,html:not([data-theme=light]) #pfGrid td.sy-locked ,html:not([data-theme=light]) #pfGrid td.sy-locked input ,html:not([data-theme=light]) .cf-rg tr.cash td ,html:not([data-theme=light]) .cf-rg tr.cash-beg td ,html:not([data-theme=light]) .dk-table tr.dk-tot td ,html:not([data-theme=light]) .cm-table tr.sub td ,html:not([data-theme=light]) table.xl-grid tr.sub td ,html:not([data-theme=light]) table.xl-grid tr.tot td ,html:not([data-theme=light]) .fs-mbs tr.tot td ,html:not([data-theme=light]) .baf tr.t td ,html:not([data-theme=light]) .baf tr.k td ,html:not([data-theme=light]) .baf td.hc ,html:not([data-theme=light]) .baf tr.bb td ,html:not([data-theme=light]) .cf-pvt tr.hl th ,html:not([data-theme=light]) .cf-pvt tr.hl td ,html:not([data-theme=light]) #msOpenDetail .ss-od-sub td ,html:not([data-theme=light]) #msOpenDetail .ss-od-tot td{color:#e8eef5!important}}</style><style id="selMonthColCss">/* Selected month: entire column highlighted, all tables (Walter 22 Dec 2026) */table th.ss-selcol:not(#ss-selcol-x){background:#e0b23a!important;color:#0d1f3c!important;font-weight:800;box-shadow:inset 0 -3px 0 #0d1f3c!important}table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.16)!important}table td.ss-selcol input,table td.ss-selcol select{box-shadow:inset 0 0 0 2px rgba(224,178,58,.65)!important}.cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),.baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#C6E0B4!important;color:#000!important}html[data-theme=dark] table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html[data-theme=dark] .cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),html[data-theme=dark] .baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html:not([data-theme=light]) .cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),html:not([data-theme=light]) .baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}}</style><style id="uniformColCss">/* Uniform column shading, no dark yellow (Walter 23 Dec 2026): every table body cell same ground; headers, selected-month gold, linked green and inputs keep their meaning */table:not(.xl-grid) td:not(#uniformColX),table:not(.xl-grid) tbody th:not(#uniformColX){background:transparent!important}table td.ss-selcol:not(#ss-selcol-x):not(#uniformColY){background:rgba(224,178,58,.16)!important}.cf-rg tr.cash-beg td:not(#uniformColY):nth-child(2),.baf tr.bb td:not(#uniformColY):nth-child(2){background:#E2EFDA!important;color:#000!important}.cf-rg tr.cash-beg td.ss-selcol:not(#ss-selcol-x):nth-child(2),.baf tr.bb td.ss-selcol:not(#ss-selcol-x):nth-child(2){background:#C6E0B4!important;color:#000!important}.pf-legend .sw-tot{background:transparent!important;border:1px solid #b9c7d8!important}html[data-theme=dark] table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html[data-theme=dark] .cf-rg tr.cash-beg td:nth-child(2),html[data-theme=dark] .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}@media (prefers-color-scheme:dark){html:not([data-theme=light]) table td.ss-selcol:not(#ss-selcol-x){background:rgba(224,178,58,.24)!important}html:not([data-theme=light]) .cf-rg tr.cash-beg td:nth-child(2),html:not([data-theme=light]) .baf tr.bb td:nth-child(2){background:#1e3a2a!important;color:#dff3e6!important}}</style><style id="nwCapGestaltCss">/* Capital Invested Gestalt design (Walter 23 Dec 2026): proximity groups, similarity accents, figure-ground net row, currency once in header */#nwCapTable{border-collapse:separate;border-spacing:0;min-width:0}#nwCapTable td{padding:9px 14px;border-bottom:1px solid var(--line);color:#000;vertical-align:middle}#nwCapTable td.cap-amt{text-align:end;white-space:nowrap;width:190px;font-variant-numeric:tabular-nums}#nwCapTable tr.cap-head td{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#000;border-bottom:2px solid #0d1f3c;padding-top:4px;padding-bottom:8px}#nwCapTable tr.cap-group td{font-weight:700;font-size:16px!important;padding-top:18px;border-bottom:none}#nwCapTable tr.cap-group td:first-child{border-inline-start:4px solid #15976f}#nwCapTable tr.cap-owe td:first-child{border-inline-start:4px solid #e0654f}#nwCapTable tr.cap-detail td:first-child{padding-inline-start:32px}#nwCapTable tr.cap-detail td{border-bottom:1px dotted var(--line)}#nwCapTable tr.cap-last td{border-bottom:none}#nwCapTable tr.cap-net td{font-weight:800;font-size:18px!important;border-top:3px double #0d1f3c;border-bottom:none;padding-top:16px;padding-bottom:6px}#nwCapTable tr.cap-net td:first-child{border-inline-start:4px solid #f1b74c}#nwCapTable tr.cap-net td.cap-amt{font-size:22px!important}#nwCapTable tr.cap-sub td:first-child{padding-inline-start:32px;font-size:14px}#nwCapTable tr.cap-sub td{border-bottom:none;padding-top:3px;padding-bottom:3px}#nwCapTable tr.cap-flow td{border-top:1px dashed var(--line);padding-top:18px;border-bottom:none}#nwCapTable tr.cap-flow td:first-child{border-inline-start:4px solid #15976f}#nwCapTable .cap-note{display:block;font-size:13px;font-weight:400;margin-top:3px;line-height:1.45}html[data-theme=dark] #nwCapTable td{color:#e8eef7}html[data-theme=dark] #nwCapTable tr.cap-head td{color:#e8eef7;border-bottom-color:#8fb4e8}html[data-theme=dark] #nwCapTable tr.cap-net td{border-top-color:#8fb4e8}@media (prefers-color-scheme:dark){html:not([data-theme=light]) #nwCapTable td{color:#e8eef7}html:not([data-theme=light]) #nwCapTable tr.cap-head td{color:#e8eef7;border-bottom-color:#8fb4e8}html:not([data-theme=light]) #nwCapTable tr.cap-net td{border-top-color:#8fb4e8}}@media (max-width:640px){#nwCapTable td{padding:8px 8px}#nwCapTable td.cap-amt{width:auto}#nwCapTable tr.cap-detail td:first-child,#nwCapTable tr.cap-sub td:first-child{padding-inline-start:20px}#nwCapTable tr.cap-net td{font-size:16px!important}#nwCapTable tr.cap-net td.cap-amt{font-size:19px!important}}</style><style id="frGestaltCss">/* Financial Review Gestalt (Walter 23 Dec 2026) */.fr-head{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,#0d1f3c,#183b68);border-radius:18px;padding:22px 24px;margin:0 0 18px;color:#fff}.fr-eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5fe0b0;margin-bottom:6px}.fr-title{margin:0;font-size:clamp(22px,3vw,30px);color:#fff}.fr-note{margin:8px 0 0;color:#d9e4f1;line-height:1.55;max-width:62ch}.fr-head-tx{min-width:min(560px,100%)}.fr-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.fr-actions .btn{cursor:pointer}.fr-dl{background:#15976f!important;color:#fff!important;box-shadow:0 8px 20px rgba(21,151,111,.35)}.fr-dl:hover{filter:brightness(1.08)}.fr-open{background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.65)!important}.fr-sec{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--heading);margin:20px 0 10px}.fr-insights{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px}.fr-ins{background:var(--surface-2);border:1px solid var(--line);border-inline-start:5px solid #15976f;border-radius:12px;padding:13px 16px;line-height:1.55;color:var(--ink)}.fr-ins b{color:var(--heading)}.fr-ins.fr-gold{border-inline-start-color:#f1b74c}.fr-ins.fr-coral{border-inline-start-color:#e0654f}.fr-tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.fr-tbl{border-collapse:collapse;width:100%;min-width:560px;table-layout:fixed;font-variant-numeric:tabular-nums}.fr-tbl th{background:#0d1f3c;color:#fff;font-size:13px;letter-spacing:.04em;padding:11px 14px;text-align:end;border-bottom:3px solid #f1b74c;white-space:normal}.fr-tbl th:first-child{text-align:start}.fr-tbl td{padding:10px 14px;text-align:end;color:#000;border-bottom:1px solid var(--line);white-space:nowrap}.fr-tbl td:first-child{text-align:start;font-weight:600;white-space:normal}.fr-tbl tbody tr:nth-child(even) td{background:var(--surface-2)}.fr-tbl tr.fr-tot td{font-weight:800;font-size:1.05em;border-top:2px solid #0d1f3c;background:#eaf3ee!important}.fr-tbl td.fr-pos{color:#0b6b4f;font-weight:800}.fr-tbl td.fr-neg{color:#c0392b;font-weight:700}.fr-card{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--surface)}.fr-card-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}.fr-chip{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:999px;background:#0d1f3c;color:#fff;font-weight:800;font-size:14px}.fr-card-h h4{margin:0;font-size:20px}.fr-cover{background:linear-gradient(130deg,#0d1f3c,#183b68);border-radius:16px;padding:34px 30px;color:#fff}.fr-cover .fr-eyebrow{color:#5fe0b0}.fr-cover h4{margin:0 0 14px;font-size:clamp(28px,4vw,40px);color:#fff}.fr-cover p{margin:6px 0;color:#d9e4f1;font-size:17px;line-height:1.55}.fr-cover p:first-of-type{color:#f1b74c;font-weight:800}.fs-side button{border-radius:12px!important;padding:11px 14px!important}.fs-side button.on{background:#0d1f3c!important;border-color:#0d1f3c!important;box-shadow:inset 4px 0 0 #f1b74c}html[dir=rtl] .fs-side button.on{box-shadow:inset -4px 0 0 #f1b74c}html[data-theme=dark] .fr-tbl td{color:#e8eef7}html[data-theme=dark] .fr-tbl tr.fr-tot td{background:#14352a!important;border-top-color:#8fb4e8}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .fr-tbl td{color:#e8eef7}html:not([data-theme=light]) .fr-tbl tr.fr-tot td{background:#14352a!important;border-top-color:#8fb4e8}}@media (max-width:640px){.fr-head{padding:18px}.fr-actions .btn{flex:1;justify-content:center}.fr-card{padding:16px}}</style><script id="selMonthColJs">/* Selected-month column highlight (Walter 22 Dec 2026) */
 (function(){
 var EN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 var AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -16386,6 +16514,96 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
 else start();
+})();
+</script><style id="pfQuarterPhoneCss">
+/* Sticky label column opaque again (uniform shading made it transparent -> overlap, Walter 23 Dec 2026) */
+#pfGrid .pg-line:not(#pfQX):not(#pfQY){background:var(--surface,#fff)!important;position:sticky;inset-inline-start:0;z-index:5}
+#pfGrid thead .pg-line:not(#pfQX):not(#pfQY){background:var(--surface-2,#eef2f6)!important;z-index:6}
+@media(max-width:700px){
+table.sy-wide th:first-child:not(#pfQX):not(#pfQY),table.sy-wide td:first-child:not(#pfQX):not(#pfQY){background:var(--surface,#fff)!important;z-index:5!important;overflow:hidden!important}
+table.sy-wide thead th:first-child:not(#pfQX):not(#pfQY){background:var(--surface-2,#eef2f6)!important;z-index:6!important}
+table.sy-wide input,table.sy-wide select{position:relative;z-index:0}
+.pf-major-bar{gap:.45rem}
+.pf-major-bar .hint{flex:1 1 100%}
+.pf-major-bar button{padding:.55rem .95rem;font-size:.95rem;font-weight:700}
+.pf-major-bar button.on{background:#16283f;color:#fff;border-color:#16283f}
+.sy-qbar:has(+ .pf-grid-wrap){display:none!important}
+#pfGrid td.pfq{font-weight:700;text-align:end}
+}
+html[data-theme=dark] #pfGrid .pg-line:not(#pfQX):not(#pfQY){background:#1b2735!important}
+html[data-theme=dark] #pfGrid thead .pg-line:not(#pfQX):not(#pfQY){background:#22314a!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) #pfGrid .pg-line{background:#1b2735!important}html:not([data-theme=light]) #pfGrid thead .pg-line{background:#22314a!important}}
+@media(max-width:700px) and (prefers-color-scheme:dark){html:not([data-theme=light]) table.sy-wide th:first-child,html:not([data-theme=light]) table.sy-wide td:first-child{background:#1b2735!important}}
+</style><script id="pfQuarterJs">
+/* Budget Planner Months/Quarter slicer beside Major only / Expand all (Walter 23 Dec 2026).
+   Quarter = read-only sum of its 3 months (flow); tap Months to type again. */
+(function(){
+var qOn=false,busy=false;
+function ar(){return document.documentElement.lang==='ar'||document.documentElement.dir==='rtl'}
+function bar(){return document.querySelector('.pf-major-bar')}
+function paint(){var b=bar();if(!b)return;b.querySelectorAll('[data-pfq]').forEach(function(x){x.classList.toggle('on',(x.getAttribute('data-pfq')==='q')===qOn)});var n=b.querySelector('.pfq-note');if(n)n.hidden=!qOn}
+function ensureBar(){
+  var b=bar();if(!b||b.querySelector('[data-pfq]')){paint();return}
+  var sep=document.createElement('span');sep.className='hint';sep.textContent='·';b.appendChild(sep);
+  [['m','Months','الأشهر'],['q','Quarter','ربع سنة']].forEach(function(x){
+    var btn=document.createElement('button');btn.type='button';btn.setAttribute('data-pfq',x[0]);
+    btn.innerHTML='<span data-ar="'+x[2]+'">'+x[1]+'</span>';
+    btn.onclick=function(){setQ(x[0]==='q')};b.appendChild(btn);
+  });
+  var note=document.createElement('span');note.className='hint pfq-note';note.hidden=true;
+  note.innerHTML='<span data-ar="عرض ربع السنة للقراءة فقط — اضغط «الأشهر» للكتابة.">Quarter view is read-only — tap Months to type.</span>';
+  b.appendChild(note);paint();
+}
+function val(c){var i=c.querySelector('input');var s=i?i.value:c.textContent;s=(s||'').replace(/,/g,'').trim();if(!s||s==='–'||s==='-')return 0;var v=parseFloat(s);return isNaN(v)?0:v}
+function fmt(v){if(!v)return '–';return (typeof pfFmt==='function')?pfFmt(v):v.toLocaleString('en-US',{maximumFractionDigits:2})}
+function applyQ(){
+  var g=document.getElementById('pfGrid');if(!g||busy||!qOn)return;
+  if(g.querySelector('td.pfq'))return;
+  var head=g.querySelector('thead tr');if(!head)return;
+  var ths=[].slice.call(head.cells);
+  var mCols=[];ths.forEach(function(th,j){if(th.hasAttribute('data-m'))mCols.push({j:j,m:+th.getAttribute('data-m'),txt:th.textContent.trim()})});
+  if(mCols.length<3)return;
+  busy=true;
+  try{
+    var groups=[];mCols.forEach(function(x){var q=Math.floor((x.m-1)/3);var cur=groups[groups.length-1];if(!cur||cur.q!==q){cur={q:q,cols:[]};groups.push(cur)}cur.cols.push(x)});
+    var selM=(typeof pfMonth!=='undefined')?pfMonth:-1;
+    [].slice.call(g.rows).forEach(function(row){
+      var cells=[].slice.call(row.cells);var isHead=row.parentNode&&row.parentNode.tagName==='THEAD';
+      groups.forEach(function(gr){
+        var first=cells[gr.cols[0].j];if(!first)return;
+        var td=document.createElement(isHead?'th':'td');
+        td.className=(first.className||'')+' pfq';
+        if(gr.cols.some(function(x){return x.m===selM}))td.classList.add('ss-selcol');
+        if(isHead){
+          var suf=(gr.cols[0].txt.match(/\s(Act|Plan|Fcst)\b/)||[])[1]||'';
+          td.textContent=(ar()?'الربع ':'Q')+(gr.q+1)+(suf?' '+suf:'');
+        }else{
+          var v=gr.cols.reduce(function(t,x){return t+val(cells[x.j])},0);
+          td.textContent=fmt(v);if(v<0)td.classList.add('neg');
+        }
+        first.parentNode.insertBefore(td,first);
+      });
+      /* remove original month cells (descending index) */
+      mCols.map(function(x){return x.j}).sort(function(a,b){return b-a}).forEach(function(j){if(cells[j])cells[j].remove()});
+    });
+    var cg=g.querySelector('colgroup');
+    if(cg){var n=head.cells.length;while(cg.children.length>n)cg.lastChild.remove();while(cg.children.length<n)cg.appendChild(document.createElement('col'))}
+    g.setAttribute('data-pfq-on','1');
+  }finally{busy=false}
+}
+function setQ(on){
+  qOn=on;paint();
+  var g=document.getElementById('pfGrid');
+  if(on){applyQ()}
+  else if(g){g.removeAttribute('data-pfq-on');g.dataset.sig='';if(typeof updateFramework==='function')updateFramework()}
+}
+function start(){
+  ensureBar();
+  var g=document.getElementById('pfGrid');
+  if(g)new MutationObserver(function(){if(qOn&&!busy)setTimeout(applyQ,30)}).observe(g,{childList:true,subtree:true});
+  new MutationObserver(function(){ensureBar()}).observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script></body>
 </html>
