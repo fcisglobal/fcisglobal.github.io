@@ -17316,7 +17316,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 "use strict";
 var style=document.createElement("style");
-style.textContent=".dyn-insight{margin:10px 0 4px;padding:10px 14px;border-inline-start:4px solid #d99a26;"
+style.textContent=".dyn-insight{grid-column:1/-1;width:100%;max-width:none;box-sizing:border-box;flex:1 1 100%;align-self:stretch;clear:both;margin:10px 0 4px;padding:10px 14px;border-inline-start:4px solid #d99a26;"
  +"background:rgba(217,154,38,.08);border-radius:0 10px 10px 0;font-size:.95rem;line-height:1.55;color:var(--heading,#0d1f3c)}"
  +".dyn-insight b{font-weight:800}";
 document.head.appendChild(style);
@@ -17559,8 +17559,9 @@ function refresh(){
   place("budget-split",byId("budgetSplitSvg"),splitText());
   ["ruleDonut1","ruleDonut2"].forEach(function(id,i){
    var d=byId(id);if(!d)return;
-   var card=d.closest(".dk-card")||d.parentElement;
-   place("donut-"+(i+1),card,donutText(),true);});
+   var card=d.closest(".dk-card");
+   if(card)place("donut-"+(i+1),card,donutText(),true);
+   else place("donut-"+(i+1),d.closest(".rule-wrap")||d.parentElement,donutText());});
   var kpi=document.querySelector(".dash-kpis");
   if(kpi)place("kpi-cards",kpi,coreText("kpi"));
   var sp=document.querySelector("[data-spend-gestalt]");
