@@ -10251,6 +10251,26 @@ function ruleDonut(d){
   o += `<text x="${c}" y="${c - 2}" text-anchor="middle" class="rs-c">${sr}%</text><text x="${c}" y="${c + 18}" text-anchor="middle" class="rs-s">${rlt("rate")}</text>`;
   return o + "</svg>";
 }
+function ruleStacked(d){
+  const base=d.inc>0?Math.max(d.inc,d.needs+d.wants+d.save):1;
+  const X=120,W=840,rows=[
+    [lang==="ar"?"تقسيمك":"Your split",[["needs",d.needs],["wants",d.wants],["save",d.save]].concat(d.left>0?[["left",d.left]]:[])],
+    [rlt("tgt")+" 50/30/20",[["needs",base*.5],["wants",base*.3],["save",base*.2]]]];
+  let o=`<svg viewBox="0 0 1000 168" style="width:100%;height:auto;display:block" role="img" aria-label="50/30/20 stacked bar: your split against the guide">`;
+  o+=`<text x="0" y="20" font-size="17" font-weight="800" fill="var(--heading,#0d1f3c)">${lang==="ar"?"شريط مكدّس — تقسيمك مقابل دليل 50/30/20 (% من الدخل)":"Stacked bar — your split vs 50/30/20 guide (% of income)"}</text>`;
+  rows.forEach(([label,segs],ri)=>{
+    const y=38+ri*56;
+    o+=`<text x="0" y="${y+26}" font-size="15" font-weight="700" fill="var(--heading,#0d1f3c)">${label}</text>`;
+    let x=X;
+    segs.forEach(([k,v])=>{ if(v<=0)return; const w=v/base*W,pct=Math.round(v/d.inc*100);
+      o+=`<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w-2,1).toFixed(1)}" height="38" rx="7" fill="${RULE_COL[k]}" fill-opacity="${ri?0.45:1}"><title>${rlt(k)}: ${pct}%</title></rect>`;
+      const txt=w>150?`${rlt(k)} ${pct}%`:w>52?`${pct}%`:"";
+      if(txt)o+=`<text x="${(x+w/2).toFixed(1)}" y="${y+24}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${txt}</text>`;
+      x+=w; });
+  });
+  o+=`<text x="${X}" y="162" font-size="13" fill="var(--muted,#5b6b82)">${lang==="ar"?"المصدر: مخطط «ادفع لنفسك أولًا» (سجّل مرة واحدة)، الفترة المحددة. الألوان نفسها في الرسم الدائري.":"Source: Pay-Yourself-First Planner (Record Once), selected period. Same colours as the donut above."}</text>`;
+  return o+"</svg>";
+}
 function renderRule(){
   if(typeof PF === "undefined" || !PF) return;
   const d = ruleData(), home = ruleHomeAs();
@@ -10262,6 +10282,11 @@ function renderRule(){
     document.querySelectorAll(".rule-home-txt2").forEach(e => { e.hidden = home !== "wants"; });
     $("rulePer" + n).textContent = per;
     if(!d.has){ box.innerHTML = ""; $("ruleRows" + n).innerHTML = ""; $("ruleIns" + n).textContent = rlt("none"); return; }
+    { const wrap=box.closest(".rule-wrap"); let host=wrap.parentElement.querySelector(":scope > .rule-stacked");
+      if(!host){ host=document.createElement("div"); host.className="rule-stacked";
+        host.style.cssText="grid-column:1/-1;width:100%;max-width:none;box-sizing:border-box;margin:12px 0 4px";
+        wrap.insertAdjacentElement("afterend",host); }
+      host.innerHTML=ruleStacked(d); }
     box.innerHTML = ruleDonut(d) + `<div class="rule-leg">${["needs", "wants", "save"].concat(d.left > 0 ? ["left"] : []).map(k => `<span><i class="dot" style="background:${RULE_COL[k]}"></i>${rlt(k)}</span>`).join("")}<span class="muted"><i class="ring"></i>${rlt("tgt")} 50/30/20</span></div>`;
     const pc = v => Math.round(v / d.inc * 100);
     const row = (k, v, tgt, good) => { const p = pc(v), ok = good(p);
@@ -17561,7 +17586,7 @@ function refresh(){
    var d=byId(id);if(!d)return;
    var card=d.closest(".dk-card");
    if(card)place("donut-"+(i+1),card,donutText(),true);
-   else place("donut-"+(i+1),d.closest(".rule-wrap")||d.parentElement,donutText());});
+   else place("donut-"+(i+1),document.querySelectorAll(".rule-stacked")[i]||d.closest(".rule-wrap")||d.parentElement,donutText());});
   var kpi=document.querySelector(".dash-kpis");
   if(kpi)place("kpi-cards",kpi,coreText("kpi"));
   var sp=document.querySelector("[data-spend-gestalt]");
@@ -17590,6 +17615,139 @@ try{
 }catch(e){}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(refresh,600);setTimeout(refresh,1800);});
 setTimeout(refresh,900);
+})();
+</script>
+
+<script>
+/* ===== SVG Gestalt panels (Walter, 25 Dec 2026) ===== */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function M(v){try{return money(Math.round(v));}catch(e){return String(Math.round(v));}}
+function cur(){try{return pfCalc(pfVal(pfMonth,pfMode)||{});}catch(e){return{inc:0,r:0,c:0,a:0,save:0,free:0,spend:0,sur:0,net:0,f:0,v:0,h:0};}}
+function head(t){return '<text x="0" y="22" font-size="18" font-weight="800" fill="var(--heading,#0d1f3c)">'+esc(t)+'</text>';}
+function src(t){return '<text x="0" y="__Y__" font-size="13" fill="var(--muted,#5b6b82)">'+esc(t)+'</text>';}
+function cards(title,items,note){
+ var max=Math.max.apply(null,items.map(function(i){return Math.abs(i[1]);}).concat([1]));
+ var o='<svg viewBox="0 0 1000 205" style="width:100%;height:auto;display:block" role="img" aria-label="'+esc(title)+'">'+head(title);
+ var w=1000/items.length;
+ items.forEach(function(it,i){var x=i*w+6,cw=w-12,p=Math.min(Math.abs(it[1])/max,1);
+  o+='<rect x="'+x+'" y="38" width="'+cw+'" height="128" rx="14" fill="'+it[2]+'" fill-opacity="0.12" stroke="'+it[2]+'" stroke-width="2"/>';
+  o+='<text x="'+(x+16)+'" y="68" font-size="15" font-weight="800" fill="'+it[2]+'">'+esc(it[0])+'</text>';
+  o+='<text x="'+(x+16)+'" y="104" font-size="27" font-weight="800" fill="var(--heading,#0d1f3c)">'+esc(it[3]||M(it[1]))+'</text>';
+  o+='<rect x="'+(x+16)+'" y="122" width="'+(cw-32)+'" height="12" rx="6" fill="#dbe3ee"/>';
+  o+='<rect x="'+(x+16)+'" y="122" width="'+Math.max((cw-32)*p,2)+'" height="12" rx="6" fill="'+it[2]+'"/>';
+  if(it[4])o+='<text x="'+(x+16)+'" y="156" font-size="13" fill="var(--muted,#5b6b82)">'+esc(it[4])+'</text>';});
+ return o+src(note).replace("__Y__","192")+"</svg>";
+}
+function bars(title,items,note){
+ var max=Math.max.apply(null,items.map(function(i){return Math.abs(i[1]);}).concat([1]));
+ var h=52+items.length*44+24;
+ var o='<svg viewBox="0 0 1000 '+h+'" style="width:100%;height:auto;display:block" role="img" aria-label="'+esc(title)+'">'+head(title);
+ items.forEach(function(it,i){var y=40+i*44,w=Math.abs(it[1])/max*560;
+  o+='<text x="0" y="'+(y+22)+'" font-size="15" font-weight="700" fill="var(--heading,#0d1f3c)">'+esc(it[0])+'</text>';
+  o+='<rect x="250" y="'+y+'" width="560" height="30" rx="8" fill="#dbe3ee"/>';
+  o+='<rect x="250" y="'+y+'" width="'+Math.max(w,2)+'" height="30" rx="8" fill="'+it[2]+'"/>';
+  o+='<text x="825" y="'+(y+22)+'" font-size="16" font-weight="800" fill="var(--heading,#0d1f3c)">'+esc(it[3]||M(it[1]))+'</text>';});
+ return o+src(note).replace("__Y__",String(h-6))+"</svg>";
+}
+function flow(title,rows,note){
+ var o='<svg viewBox="0 0 1000 230" style="width:100%;height:auto;display:block" role="img" aria-label="'+esc(title)+'">'+head(title);
+ rows.forEach(function(row,ri){var y=44+ri*78;
+  o+='<text x="0" y="'+(y+34)+'" font-size="15" font-weight="800" fill="'+row[0][2]+'">'+esc(row[0][0])+'</text>';
+  row[1].forEach(function(b,i){var x=170+i*205;
+   o+='<rect x="'+x+'" y="'+y+'" width="175" height="56" rx="12" fill="'+b[1]+'" fill-opacity="0.14" stroke="'+b[1]+'" stroke-width="2"/>';
+   o+='<text x="'+(x+87)+'" y="'+(y+34)+'" text-anchor="middle" font-size="15" font-weight="800" fill="var(--heading,#0d1f3c)">'+esc(b[0])+'</text>';
+   if(i<row[1].length-1)o+='<text x="'+(x+190)+'" y="'+(y+36)+'" text-anchor="middle" font-size="20" font-weight="800" fill="var(--muted,#5b6b82)">&#8594;</text>';});});
+ return o+src(note).replace("__Y__","218")+"</svg>";
+}
+function monthBars(){
+ var vals=[],max=1;
+ for(var m=1;m<=12;m++){var c;try{c=pfCalc(pfVal(m,pfMode)||{});}catch(e){c={sur:0};}
+  vals.push(c.sur);max=Math.max(max,Math.abs(c.sur));}
+ var o='<svg viewBox="0 0 1000 240" style="width:100%;height:auto;display:block" role="img" aria-label="Net surplus month by month">'
+  +head(L("Net surplus — month bars","صافي الفائض — أعمدة الأشهر"));
+ var names=L("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec","ينا فبر مار أبر مايو يون يول أغس سبتم أكتو نوف ديس").split(" ");
+ vals.forEach(function(v,i){var x=30+i*79,h=Math.abs(v)/max*130,y=v>=0?180-h:180;
+  o+='<rect x="'+x+'" y="'+y+'" width="52" height="'+Math.max(h,2)+'" rx="7" fill="'+(v<0?"#d64545":"#15976f")+'"'
+   +(i+1===pfMonth?' stroke="#d99a26" stroke-width="4"':"")+'><title>'+names[i]+": "+M(v)+"</title></rect>";
+  o+='<text x="'+(x+26)+'" y="205" text-anchor="middle" font-size="14" font-weight="'+(i+1===pfMonth?"800":"600")+'" fill="var(--heading,#0d1f3c)">'+names[i]+"</text>";});
+ o+='<line x1="20" y1="180" x2="980" y2="180" stroke="#9aa9bd" stroke-width="2"/>';
+ return o+src(L("Source: Planner, selected basis. Gold outline = selected month. Net surplus = Income - Personal Expenses.",
+  "المصدر: المخطط، الأساس المحدد. الإطار الذهبي = الشهر المحدد.")).replace("__Y__","232")+"</svg>";
+}
+function panel(key,anchor,html,after){
+ if(!anchor||!html)return;
+ var el=document.querySelector('[data-gestalt-svg="'+key+'"]');
+ if(!el){el=document.createElement("div");el.setAttribute("data-gestalt-svg",key);
+  el.style.cssText="grid-column:1/-1;width:100%;max-width:none;box-sizing:border-box;margin:14px 0;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-radius:16px;background:var(--surface,#fff)";
+  if(after===false)anchor.appendChild(el);else anchor.insertAdjacentElement("afterend",el);}
+ if(el.innerHTML!==html)el.innerHTML=html;
+}
+function findHead(t){return Array.prototype.find.call(document.querySelectorAll("h2,h3,h4"),
+ function(e){return e.textContent.indexOf(t)>=0;});}
+function refresh(){
+ try{
+  if(typeof pfMonth==="undefined")return;
+  var c=cur(),inc=c.inc||1,pc=function(v){return Math.round(v/inc*100)+"% "+L("of income","من الدخل");};
+  var srcP=L("Source: Pay-Yourself-First Planner (Record Once), selected month and basis.",
+             "المصدر: مخطط «ادفع لنفسك أولًا»، الشهر والأساس المحددان.");
+  panel("rca-cards",document.getElementById("efBox"),cards(
+   L("Restricted · Committed · Assigned · Non-committed","مقيّد · ملتزم به · مخصّص · غير ملتزم به"),
+   [[L("Restricted","مقيّد"),c.r,"#7c3aed",null,pc(c.r)],
+    [L("Committed","ملتزم به"),c.c,"#183b68",null,pc(c.c)],
+    [L("Assigned","مخصّص"),c.a,"#15976f",null,pc(c.a)],
+    [L("Non-committed","غير ملتزم به"),c.free,"#d99a26",null,pc(c.free)]],srcP));
+  panel("evolution-5",document.querySelector('[data-gestalt-svg="rca-cards"]'),bars(
+   L("Evolution of budgeting — 5 steps","تطور الميزانية — 5 خطوات"),
+   [["1 "+L("Income","الدخل"),c.inc,"#2878e5"],["2 "+L("Pay yourself first","ادفع لنفسك أولًا"),c.save,"#15976f"],
+    ["3 "+L("Unencumbered","غير المقيّد"),c.free,"#d99a26"],["4 "+L("Personal expenses","المصروفات الشخصية"),c.spend,"#ee745f"],
+    ["5 "+L("Net cash","صافي النقد"),c.net,c.net<0?"#d64545":"#0d1f3c"]],srcP));
+  panel("net-surplus-months",document.getElementById("faStrip"),monthBars());
+  var th=findHead("From a traditional");
+  panel("traditional-pyf",th?th.closest(".subhead"):null,flow(
+   L("Traditional vs Pay Yourself First","التقليدية مقابل ادفع لنفسك أولًا"),
+   [[[L("Traditional","تقليدية"),"","#ee745f"],[[L("Income","الدخل"),"#2878e5"],[L("Spending","الإنفاق"),"#ee745f"],[L("Savings if left","ادخار إن تبقى"),"#9aa9bd"]]],
+    [[L("Pay yourself first","ادفع لنفسك أولًا"),"","#15976f"],[[L("Income","الدخل"),"#2878e5"],[L("Savings first","الادخار أولًا"),"#15976f"],[L("Spending","الإنفاق"),"#ee745f"],[L("Net cash","صافي النقد"),"#0d1f3c"]]]],
+   L("Source: Sulit Spend method. Savings first, then spending — not savings from what is left.",
+     "المصدر: طريقة Sulit Spend. الادخار أولًا ثم الإنفاق.")));
+  var wb=document.querySelector(".why-budget");
+  panel("with-without",wb,flow(
+   L("What is a budget — with vs without","ما الميزانية — معها وبدونها"),
+   [[[L("With a budget","مع ميزانية"),"","#15976f"],[[L("Goals named","أهداف واضحة"),"#15976f"],[L("Saving planned","ادخار مخطط"),"#15976f"],[L("Security","أمان"),"#183b68"]]],
+    [[L("Without","بدونها"),"","#d64545"],[[L("Position unknown","وضع غير معروف"),"#d64545"],[L("Month to month","شهرًا بشهر"),"#ee745f"],[L("No cushion","لا وسادة أمان"),"#9aa9bd"]]]],
+   L("Source: Why prepare a budget? (Welingkar Institute, n.d.)","المصدر: لماذا نعد ميزانية؟")));
+  var goals=document.getElementById("goals");
+  var savePc=c.inc?Math.round(c.save/c.inc*100):0,needsPc=c.inc?Math.round(c.f/c.inc*100):0,wantsPc=c.inc?Math.round(c.v/c.inc*100):0;
+  panel("goals-progress",goals?goals.querySelector(".rule-insights"):null,bars(
+   L("Financial goals — progress","الأهداف المالية — التقدم"),
+   [[L("Savings rate (guide 20%)","نسبة الادخار (الدليل 20%)"),savePc,"#15976f",savePc+"%"],
+    [L("Needs (guide 50%)","الاحتياجات (الدليل 50%)"),needsPc,"#183b68",needsPc+"%"],
+    [L("Wants (guide 30%)","الرغبات (الدليل 30%)"),wantsPc,"#ee745f",wantsPc+"%"]],srcP));
+  panel("dashboard-cards",document.querySelector(".dash-kpis"),cards(
+   L("Dashboard — Budget totals","لوحة المتابعة — إجماليات الميزانية"),
+   [[L("Total income","إجمالي الدخل"),c.inc,"#2878e5",null,pc(c.inc)],
+    [L("Total expenses","إجمالي المصروفات"),c.spend,"#ee745f",null,pc(c.spend)],
+    [L("Total savings","إجمالي الادخار"),c.save,"#15976f",null,pc(c.save)],
+    [L("Net surplus","صافي الفائض"),c.sur,c.sur<0?"#d64545":"#0d1f3c",null,pc(c.sur)]],srcP));
+  panel("saving-ideas",document.querySelector(".save-ideas"),cards(
+   L("5 saving ideas","5 أفكار للادخار"),
+   [["1 "+L("Cut wants","قلّل الرغبات"),5,"#15976f","1",""],["2 "+L("Watch monthly","راقب شهريًا"),4,"#2878e5","2",""],
+    ["3 "+L("Invest small","استثمر قليلًا"),3,"#7c3aed","3",""],["4 "+L("Avoid debt","تجنب الدين"),2,"#ee745f","4",""],
+    ["5 "+L("Extra income","دخل إضافي"),1,"#d99a26","5",""]],
+   L("Source: 5 extra saving ideas above.","المصدر: أفكار الادخار الخمس أعلاه.")));
+  panel("how-why",document.getElementById("howItConnects"),flow(
+   L("How and Why — one door, three habits","كيف ولماذا — باب واحد وثلاث عادات"),
+   [[[L("How","كيف"),"","#15976f"],[[L("Pay yourself first","ادفع لنفسك أولًا"),"#15976f"],[L("Record once","سجّل مرة"),"#2878e5"],[L("Look once","انظر مرة"),"#183b68"]]],
+    [[L("Why","لماذا"),"","#d99a26"],[[L("Goals","أهداف"),"#d99a26"],[L("Security","أمان"),"#15976f"],[L("Freedom","حرية"),"#7c3aed"]]]],
+   L("Source: Sulit Spend method — Plan. Manage. Build.","المصدر: طريقة Sulit Spend.")),false);
+ }catch(e){}
+}
+window.__gestaltPanels=refresh;
+document.addEventListener("DOMContentLoaded",function(){setTimeout(refresh,700);setTimeout(refresh,2000);});
+setTimeout(refresh,1000);setInterval(refresh,2500);
 })();
 </script>
 </body>
