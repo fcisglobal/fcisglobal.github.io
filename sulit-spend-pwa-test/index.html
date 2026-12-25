@@ -3731,7 +3731,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    <div class="formgrid">
     <div class="field"><label for="spendDate" data-ar="التاريخ">Date</label><input type="date" id="spendDate"></div>
     <div class="field"><label for="spendItem" data-ar="ماذا اشتريت؟">What did you buy?</label><input type="text" id="spendItem" maxlength="70" placeholder="e.g. Coffee" data-ar-ph="مثال: قهوة"></div>
-    <div class="field"><label for="spendAmount" data-ar="المبلغ (<span class='cur'>₱</span>)">Amount (<span class='cur'>₱</span>)</label><input type="number" id="spendAmount" min=".01" step=".01" placeholder="150"></div>
+    <div class="field"><label for="spendAmount" data-ar="المبلغ (<span class='cur'>₱</span>)">Amount (<span class='cur'>₱</span>)</label><input type="number" id="spendAmount" min=".01" step=".01" placeholder="Type amount"></div>
    </div>
    <div class="formgrid two" style="margin-top:14px">
     <div class="field"><label for="spendCategory" data-ar="الفئة">Category</label>
@@ -17753,7 +17753,159 @@ function refresh(){
 }
 window.__gestaltPanels=refresh;
 document.addEventListener("DOMContentLoaded",function(){setTimeout(refresh,700);setTimeout(refresh,2000);});
-setTimeout(refresh,1000);setInterval(refresh,2500);
+setTimeout(refresh,1000);var __pb=setInterval(function(){refresh();if(document.querySelectorAll("[data-practice-badge]").length>=2)clearInterval(__pb);},2500);
+})();
+</script>
+
+<script>
+/* Big PRACTICE ONLY badge — calculator + spending log (Walter 25 Dec 2026) */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function badge(key,anchor){
+ if(!anchor||document.querySelector('[data-practice-badge="'+key+'"]'))return;
+ var d=document.createElement("div");d.setAttribute("data-practice-badge",key);
+ d.setAttribute("role","note");
+ d.style.cssText="grid-column:1/-1;width:100%;box-sizing:border-box;margin:12px 0;padding:14px 18px;border:3px solid #d99a26;border-radius:14px;background:rgba(217,154,38,.16);color:var(--heading,#0d1f3c);font-size:1.15rem;font-weight:900;letter-spacing:.02em;text-align:center";
+ d.textContent=ar()?"⚠ للتدريب فقط — لا يدخل في «بياناتي»":"⚠ PRACTICE ONLY — NOT MY DATA";
+ anchor.insertAdjacentElement("beforebegin",d);
+}
+function refresh(){
+ try{
+  var all=Array.prototype.slice.call(document.querySelectorAll("p,div,h2,h3,h4"));
+  var calc=all.filter(function(e){return e.textContent.indexOf("Practice only")>=0&&e.textContent.indexOf("do not enter My Data")>=0;})
+   .sort(function(a,b){return a.textContent.length-b.textContent.length;})[0];
+  badge("calculator",calc);
+  var log=all.find(function(e){return /Your Editable Spending Log/.test(e.textContent)&&e.textContent.length<80;});
+  badge("spending-log",log?log.closest(".tool,.sheet,section,div"):null);
+ }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(refresh,700);});
+setTimeout(refresh,1000);var __pb=setInterval(function(){refresh();if(document.querySelectorAll("[data-practice-badge]").length>=2)clearInterval(__pb);},2500);
+})();
+</script>
+
+<script>
+/* Practice Exercises sidebar (Walter 25 Dec 2026): all practice in one
+   place, live screens clean with a pointer note left behind. */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+var TOOLS=["nwTool","spendingTool","budgetTool","timingTool","investmentTool"];
+function build(){
+ if(document.getElementById("practice"))return;
+ var main=document.querySelector("main.container");if(!main)return;
+ var view=document.createElement("div");view.id="practice";view.className="view";
+ view.style.display="none";
+ view.innerHTML='<section class="sheet"><h2>'+L("Practice Exercises","تمارين التدريب")+'</h2>'
+  +'<p>'+L("All practice in one place. <b>Practice only — not My Data.</b> Nothing typed here enters your real figures.",
+           "كل التدريب في مكان واحد. <b>للتدريب فقط — ليس بياناتي.</b>")+'</p>'
+  +'<p><b>'+L("Chapter 1–7 interactive list:","قائمة الفصول التفاعلية:")+'</b> '
+  +L("1 Net Worth calculator · 2 Spending Log · 3 Budget split 50/30/20 · 4 Cash timing exercise · 5 Growth simulator. Each carries the big PRACTICE ONLY badge.",
+     "1 حاسبة صافي الثروة · 2 سجل الإنفاق · 3 تقسيم الميزانية · 4 تمرين توقيت النقد · 5 محاكاة النمو.")+'</p></section>';
+ main.appendChild(view);
+ TOOLS.forEach(function(id){
+  var tool=document.getElementById(id);if(!tool)return;
+  var note=document.createElement("div");note.className="practice-moved-note";
+  note.style.cssText="margin:14px 0;padding:14px 16px;border:2px dashed #d99a26;border-radius:14px;background:rgba(217,154,38,.08)";
+  note.innerHTML="<b>"+L("Practice exercise moved.","نُقل تمرين التدريب.")+"</b> "
+   +L("Open <b>Practice Exercises</b> in the left sidebar. This live screen stays clean — practice never enters My Data.",
+      "افتح <b>تمارين التدريب</b> في الشريط الجانبي.");
+  tool.insertAdjacentElement("beforebegin",note);
+  var sec=document.createElement("section");sec.className="sheet";
+  sec.appendChild(tool);view.appendChild(sec);
+ });
+ var nav=document.querySelector('#sidebar .nav-item[data-view="investments"]');
+ if(nav&&!document.querySelector('[data-view="practice"]')){
+  var btn=document.createElement("button");btn.type="button";btn.className="nav-item";
+  btn.setAttribute("data-view","practice");btn.title="Practice Exercises";
+  btn.innerHTML='<span class="label">'+L("Practice Exercises","تمارين التدريب")+'</span>';
+  btn.addEventListener("click",function(){showPractice();});
+  nav.insertAdjacentElement("afterend",btn);
+ }
+ /* timing exercise SVG Gestalt + practice badge */
+ var timing=document.getElementById("timingTool");
+ if(timing&&!timing.querySelector('[data-gestalt-svg="timing"]')){
+  var d=document.createElement("div");d.setAttribute("data-gestalt-svg","timing");
+  d.style.cssText="grid-column:1/-1;width:100%;box-sizing:border-box;margin:14px 0;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-radius:16px";
+  timing.appendChild(d);
+  var draw=function(){
+   var v=function(id){var e=document.getElementById(id);return e?Math.max(+e.value||0,0):0;};
+   var cash=v("timingCash"),bills=v("timingBills"),ess=v("timingEssential");
+   var max=Math.max(cash,bills,ess,1);
+   var rows=[[L("Cash available","النقد المتاح"),cash,"#15976f"],[L("Bills due","فواتير مستحقة"),bills,"#d64545"],[L("Essentials","الأساسيات"),ess,"#d99a26"]];
+   var o='<svg viewBox="0 0 1000 215" style="width:100%;height:auto;display:block" role="img" aria-label="Cash timing exercise">'
+    +'<text x="0" y="22" font-size="18" font-weight="800" fill="var(--heading,#0d1f3c)">'
+    +L("Timing exercise — cash vs bills due","تمرين التوقيت — النقد مقابل الفواتير")+'</text>';
+   rows.forEach(function(r,i){var y=40+i*46,w=r[1]/max*560;
+    o+='<text x="0" y="'+(y+22)+'" font-size="15" font-weight="700" fill="var(--heading,#0d1f3c)">'+r[0]+'</text>'
+     +'<rect x="250" y="'+y+'" width="560" height="30" rx="8" fill="#dbe3ee"/>'
+     +'<rect x="250" y="'+y+'" width="'+Math.max(w,2)+'" height="30" rx="8" fill="'+r[2]+'"/>'
+     +'<text x="825" y="'+(y+22)+'" font-size="16" font-weight="800" fill="var(--heading,#0d1f3c)">'+Math.round(r[1])+'</text>';});
+   o+='<text x="0" y="205" font-size="13" fill="var(--muted,#5b6b82)">'
+    +L("PRACTICE ONLY — NOT MY DATA. Source: the three timing boxes above.","للتدريب فقط — ليس بياناتي.")+'</text></svg>';
+   if(d.innerHTML!==o)d.innerHTML=o;
+  };
+  draw();timing.addEventListener("input",draw);
+ }
+}
+function showPractice(){
+ document.querySelectorAll(".view").forEach(function(v){v.style.display="none";});
+ var view=document.getElementById("practice");if(view)view.style.display="";
+ document.querySelectorAll("#sidebar .nav-item").forEach(function(b){
+  b.classList.toggle("active",b.getAttribute("data-view")==="practice");});
+ window.scrollTo(0,0);
+}
+window.showPractice=showPractice;
+document.addEventListener("DOMContentLoaded",function(){setTimeout(build,800);});
+setTimeout(build,1200);
+})();
+</script>
+
+<script>
+/* Cash flow vs profit worked example — Practice Exercises (25 Dec 2026) */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+function build(){
+ var view=document.getElementById("practice");
+ if(!view||document.getElementById("cashProfitPractice"))return;
+ var sec=document.createElement("section");sec.className="sheet";sec.id="cashProfitPractice";
+ sec.innerHTML='<h2>'+L("Worked example — profit is not cash","مثال — الربح ليس نقدًا")+'</h2>'
+  +'<div data-practice-badge="cash-profit" style="margin:10px 0;padding:12px 16px;border:3px solid #d99a26;border-radius:14px;background:#fff4d6;color:#7a5200;font-weight:900;font-size:1.15rem">'
+  +'⚠ '+L("PRACTICE ONLY — NOT MY DATA","للتدريب فقط — ليس بياناتي")+'</div>'
+  +'<p>'+L("Type the four practice numbers. Profit counts sales earned; cash counts money received and paid.",
+           "اكتب الأرقام الأربعة للتدريب.")+'</p>'
+  +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">'
+  +[["cpSales","Sales earned","مبيعات"],["cpExp","Expenses","مصروفات"],
+    ["cpColl","Cash collected","نقد محصل"],["cpPay","Cash paid","نقد مدفوع"]]
+   .map(function(f){return '<label>'+L(f[1],f[2])+'<br><input type="number" id="'+f[0]+'" value="'
+     +({cpSales:10000,cpExp:7000,cpColl:6000,cpPay:6500}[f[0]])
+     +'" style="width:100%;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px"></label>';}).join("")
+  +'</div><div data-gestalt-svg="cash-profit" style="margin-top:14px"></div>';
+ view.appendChild(sec);
+ var draw=function(){
+  var v=function(id){return +document.getElementById(id).value||0;};
+  var profit=v("cpSales")-v("cpExp"),cash=v("cpColl")-v("cpPay");
+  var max=Math.max(Math.abs(profit),Math.abs(cash),1);
+  var rows=[[L("Profit (sales − expenses)","الربح"),profit,"#15976f"],
+            [L("Cash flow (collected − paid)","التدفق النقدي"),cash,cash<0?"#d64545":"#d99a26"]];
+  var o='<svg viewBox="0 0 1000 200" style="width:100%;height:auto;display:block" role="img" aria-label="Profit vs cash flow">';
+  rows.forEach(function(r,i){var y=20+i*62,w=Math.abs(r[1])/max*520;
+   o+='<text x="0" y="'+(y+26)+'" font-size="16" font-weight="700" fill="var(--heading,#0d1f3c)">'+r[0]+'</text>'
+    +'<rect x="330" y="'+y+'" width="520" height="38" rx="9" fill="#dbe3ee"/>'
+    +'<rect x="330" y="'+y+'" width="'+Math.max(w,2)+'" height="38" rx="9" fill="'+r[2]+'"/>'
+    +'<text x="865" y="'+(y+26)+'" font-size="17" font-weight="800" fill="'+(r[1]<0?"#d64545":"var(--heading,#0d1f3c)")+'">'+Math.round(r[1])+'</text>';});
+  o+='<text x="0" y="175" font-size="14" fill="var(--muted,#5b6b82)">'
+   +L("Lesson: a profit can still leave cash short when customers have not paid yet. PRACTICE ONLY — NOT MY DATA.",
+      "الدرس: الربح قد يترك النقد ناقصًا.")+'</text></svg>';
+  sec.querySelector('[data-gestalt-svg="cash-profit"]').innerHTML=o;
+ };
+ draw();sec.addEventListener("input",draw);
+}
+setTimeout(build,1600);setTimeout(build,3000);
 })();
 </script>
 </body>
