@@ -17908,5 +17908,379 @@ function build(){
 setTimeout(build,1600);setTimeout(build,3000);
 })();
 </script>
+
+<script>
+/* Practice ONLY sidebar (Walter 25 Dec 2026): Practice contains ONLY the
+   practice tools — not the entire Sulit Spend live design. Opening it hides
+   the live topbar actions, period bar, footer/About and every live view;
+   only the practice tools show, in amber, with a way back. */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+var css=document.createElement("style");
+css.textContent=
+ 'body.practice-mode main.container{background:rgba(217,154,38,.07);border-radius:18px}'
+ +'body.practice-mode #practice .sheet{border:2px dashed #d99a26!important}'
+ +'body.practice-mode .top-actions,body.practice-mode .fw-global{display:none!important}'
+ +'#sidebar .nav-item[data-view="practice"]{background:rgba(217,154,38,.22);color:#f5c86b;font-weight:800;border:1px dashed #d99a26}'
+ +'#sidebar .nav-item[data-view="practice"].active{background:#d99a26;color:#1c1405}'
+ +'.practice-exit{margin:0 0 14px;padding:12px 18px;border-radius:12px;border:2px solid #0d7a58;background:#0d7a58;color:#fff;font-weight:800;cursor:pointer;font-size:1rem}';
+document.head.appendChild(css);
+function practiceNav(){
+ var btn=document.querySelector('#sidebar .nav-item[data-view="practice"]');
+ if(btn&&!btn.dataset.practiceOnly){
+  btn.dataset.practiceOnly="1";
+  btn.title=L("Practice Only — not my money","للتدريب فقط — ليس مالي");
+  btn.innerHTML='<span class="label">⚠ '+L("Practice Only","للتدريب فقط")+'</span>';
+ }
+ return btn;
+}
+function enter(){
+ var view=document.getElementById("practice");if(!view)return;
+ var main=document.querySelector("main.container");
+ var footer=main?main.querySelector("footer"):null;
+ if(main&&footer&&view.parentNode===main)main.insertBefore(view,footer);
+ if(main)[].forEach.call(main.children,function(el){
+   el.style.display=(el===view)?"":"none";});
+ view.hidden=false;
+ document.body.classList.add("practice-mode");
+ var t=document.getElementById("crumbTitle");
+ if(t){t.dataset.liveTitle=t.textContent;
+   t.textContent=L("⚠ Practice Only — Not My Money","⚠ للتدريب فقط — ليس مالي");}
+ var h=view.querySelector("h2");
+ if(h)h.textContent=L("⚠ Practice Only — Not My Money","⚠ للتدريب فقط — ليس مالي");
+ if(!view.querySelector(".practice-exit")){
+  var b=document.createElement("button");b.type="button";b.className="practice-exit";
+  b.textContent=L("← Back to my real money (Overview)","← العودة إلى مالي الحقيقي");
+  b.addEventListener("click",function(){
+   if(typeof window.showView==="function")window.showView("overview");});
+  view.insertBefore(b,view.firstChild);
+ }
+ document.querySelectorAll("#sidebar .nav-item").forEach(function(x){
+  x.classList.toggle("active",x.getAttribute("data-view")==="practice");});
+ window.scrollTo(0,0);
+}
+function exit(){
+ if(!document.body.classList.contains("practice-mode"))return;
+ document.body.classList.remove("practice-mode");
+ var main=document.querySelector("main.container");
+ if(main)[].forEach.call(main.children,function(el){el.style.display="";});
+ var view=document.getElementById("practice");
+ if(view){view.hidden=true;view.style.display="none";}
+ var t=document.getElementById("crumbTitle");
+ if(t&&t.dataset.liveTitle)t.textContent=t.dataset.liveTitle;
+}
+function wire(){
+ practiceNav();
+ var btn=document.querySelector('#sidebar .nav-item[data-view="practice"]');
+ if(btn&&!btn.dataset.practiceWired){
+  btn.dataset.practiceWired="1";
+  btn.addEventListener("click",function(){setTimeout(enter,30);});
+ }
+}
+var origShow=window.showView;
+if(typeof origShow==="function"&&!origShow.__practiceWrapped){
+ var wrapped=function(){exit();return origShow.apply(this,arguments);};
+ wrapped.__practiceWrapped=true;window.showView=wrapped;
+}
+window.showPractice=function(){enter();};
+window.exitPractice=exit;
+document.addEventListener("DOMContentLoaded",function(){
+ setTimeout(wire,900);setTimeout(wire,1800);});
+setTimeout(wire,1400);setTimeout(wire,2600);
+})();
+</script>
+
+<script>
+/* Practice tab position + Project Net Worth (Walter 25 Dec 2026):
+   Practice Only sits FIRST, before Record Once, with amber badge.
+   Project a Simple Net Worth Improvement lives in Practice Only, starts
+   from REAL Net Worth (selected month/basis, month-end), SVG Gestalt. */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+function fmt(v){return (typeof money==="function")?money(v):Math.round(v).toLocaleString();}
+function placeNav(){
+ var btn=document.querySelector('#sidebar .nav-item[data-view="practice"]');
+ var rec=document.querySelector('#sidebar .nav-item.nav-door');
+ if(btn&&rec&&btn.nextElementSibling!==rec)
+  rec.insertAdjacentElement("beforebegin",btn);
+}
+function realNW(){
+ try{
+  var md=(typeof fsModeGet==="function")?fsModeGet():"b";
+  var A=(typeof window.bafSeries==="function")?window.bafSeries(md):null;
+  var E=A?A[pfMonth-1]:null;
+  if(!E)return null;
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var lab=md==="a"?L("Actual","الفعلي"):md==="f"?L("Forecast","التوقع"):L("Budget","الميزانية");
+  return {nw:E.nw,sur:E.sur,when:MN[pfMonth-1]+" "+pfYear+" · "+lab};
+ }catch(e){return null;}
+}
+function draw(){
+ var tool=document.getElementById("nwPlanTool");if(!tool)return;
+ var host=tool.querySelector('[data-gestalt-svg="nw-project"]');if(!host)return;
+ var r=realNW();if(!r)return;
+ var imp=+document.getElementById("nwMonthlyImprove").value||0;
+ var months=Math.max(1,Math.min(600,Math.floor(+document.getElementById("nwMonths").value||1)));
+ var gain=imp*months,future=r.nw+gain;
+ var fut=document.getElementById("nwFuture");
+ if(fut&&fut.textContent!==fmt(future))fut.textContent=fmt(future);
+ var start=tool.querySelector("[data-nw-start]");
+ if(start)start.innerHTML="<b>"+L("Starting point — your real Net Worth:","نقطة البداية — صافي ثروتك الحقيقي:")
+  +" "+fmt(r.nw)+"</b> ("+r.when+", "+L("month-end","نهاية الشهر")+")";
+ var use=tool.querySelector("[data-nw-use-surplus]");
+ if(use)use.textContent=L("Use my surplus this month: ","استخدم فائضي هذا الشهر: ")+fmt(r.sur);
+ var max=Math.max(Math.abs(r.nw),Math.abs(gain),Math.abs(future),1);
+ var rows=[[L("Real Net Worth now","صافي الثروة الحقيقي الآن"),r.nw,"#0d1f3c"],
+           [L("Improvement","التحسّن")+" ("+fmt(imp)+" × "+months+" "+L("months","شهر")+")",gain,"#15976f"],
+           [L("Future Net Worth","صافي الثروة المستقبلي"),future,"#d99a26"]];
+ var o='<svg viewBox="0 0 1000 250" style="width:100%;height:auto;display:block" role="img" aria-label="Project Net Worth improvement">'
+  +'<text x="0" y="24" font-size="19" font-weight="800" fill="var(--heading,#0d1f3c)">'
+  +L("Project Net Worth — start real, then improve","توقّع صافي الثروة — ابدأ من الحقيقي")+'</text>';
+ rows.forEach(function(row,i){var y=44+i*52,w=Math.abs(row[1])/max*500;
+  o+='<text x="0" y="'+(y+24)+'" font-size="15" font-weight="700" fill="var(--heading,#0d1f3c)">'+row[0]+'</text>'
+   +'<rect x="330" y="'+y+'" width="500" height="34" rx="9" fill="#dbe3ee"/>'
+   +'<rect x="330" y="'+y+'" width="'+Math.max(w,2)+'" height="34" rx="9" fill="'+(row[1]<0?"#d64545":row[2])+'"/>'
+   +'<text x="845" y="'+(y+24)+'" font-size="17" font-weight="800" fill="'+(row[1]<0?"#d64545":"var(--heading,#0d1f3c)")+'">'+fmt(row[1])+'</text>';});
+ var ins=gain>0?L("Insight: +"+fmt(gain)+" over "+months+" months if you hold "+fmt(imp)+" a month. No investment return assumed.",
+                   "رؤية: تحسّن ثابت دون عوائد استثمارية.")
+               :L("Insight: type a monthly improvement above zero to see the future bar grow.","رؤية: أدخل تحسّنًا شهريًا.");
+ o+='<text x="0" y="222" font-size="14" fill="var(--muted,#5b6b82)">'+ins+'</text>'
+  +'<text x="0" y="244" font-size="13" fill="var(--muted,#5b6b82)">'
+  +L("Source: real Net Worth (SALN), "+r.when+", month-end. ⚠ PRACTICE ONLY — projection does not change My Data.",
+     "المصدر: صافي الثروة الحقيقي. للتدريب فقط.")+'</text></svg>';
+ if(host.innerHTML!==o)host.innerHTML=o;
+ var adv=document.getElementById("nwImproveAdvice");
+ if(adv)adv.textContent=L("Future = real Net Worth "+fmt(r.nw)+" + "+fmt(imp)+" × "+months+" months = "+fmt(future)+".",
+                          "المستقبل = صافي الثروة الحقيقي + التحسّن الشهري × الأشهر.");
+}
+function build(){
+ placeNav();
+ var view=document.getElementById("practice");
+ var tool=document.getElementById("nwPlanTool");
+ if(!view||!tool)return;
+ if(!tool.closest("#practice")){
+  var note=document.createElement("div");note.className="practice-moved-note";
+  note.style.cssText="margin:14px 0;padding:14px 16px;border:2px dashed #d99a26;border-radius:14px;background:rgba(217,154,38,.08)";
+  note.innerHTML="<b>"+L("Practice exercise moved.","نُقل تمرين التدريب.")+"</b> "
+   +L("Open <b>⚠ Practice Only</b> in the left sidebar (first, before Record Once). This live screen stays clean.",
+      "افتح <b>للتدريب فقط</b> في الشريط الجانبي.");
+  tool.insertAdjacentElement("beforebegin",note);
+  var sec=document.createElement("section");sec.className="sheet";
+  sec.appendChild(tool);view.appendChild(sec);
+ }
+ if(!tool.querySelector("[data-nw-start]")){
+  var badge=document.createElement("div");
+  badge.setAttribute("data-practice-badge","nw-project");
+  badge.style.cssText="margin:12px 0;padding:14px 18px;border:2px solid #d99a26;border-radius:14px;background:rgba(217,154,38,.14);font-weight:900;font-size:1.05rem";
+  badge.textContent=L("⚠ PRACTICE ONLY — NOT MY DATA","⚠ للتدريب فقط — ليس بياناتي");
+  tool.insertBefore(badge,tool.children[1]||null);
+  var start=document.createElement("p");start.setAttribute("data-nw-start","");
+  tool.appendChild(start);
+  var use=document.createElement("button");use.type="button";
+  use.className="btn small";use.setAttribute("data-nw-use-surplus","");
+  use.addEventListener("click",function(){var r=realNW();
+   if(r){document.getElementById("nwMonthlyImprove").value=Math.round(r.sur);draw();}});
+  tool.appendChild(use);
+  var host=document.createElement("div");
+  host.setAttribute("data-gestalt-svg","nw-project");
+  host.style.cssText="grid-column:1/-1;width:100%;box-sizing:border-box;margin:14px 0;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-radius:16px";
+  tool.appendChild(host);
+  tool.addEventListener("input",draw);
+ }
+ draw();
+}
+document.addEventListener("DOMContentLoaded",function(){
+ setTimeout(build,1000);setTimeout(build,2000);});
+setTimeout(build,1600);setTimeout(build,3000);
+setInterval(function(){placeNav();draw();},1500);
+})();
+</script>
+
+<script>
+/* Cash flow is different from profit — exact picture, new SVG Gestalt
+   design (Walter 25 Dec 2026). Same worked example: Income 70,000 −
+   Expenses 80,000 = Cash flow (10,000). */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+function build(){
+ var f=document.querySelector("#cfS1 .cf-formula");
+ var ex=document.querySelector("#cfS1 .cf-example");
+ if(!f||document.querySelector('[data-gestalt-svg="cash-profit-example"]'))return;
+ var host=document.createElement("div");
+ host.setAttribute("data-gestalt-svg","cash-profit-example");
+ host.style.cssText="width:100%;box-sizing:border-box;margin:14px 0;padding:16px;border:1px solid var(--line,#dbe3ee);border-radius:16px;background:var(--card,#fff)";
+ var panels=[
+  [L("Income","الدخل"),"70,000","#2563eb",70/80*280],
+  [L("Expenses","المصروفات"),"80,000","#e0654a",280],
+  [L("Cash flow","التدفق النقدي"),"(10,000)","#d64545",10/80*280]];
+ var signs=["−","=",""];
+ var o='<svg viewBox="0 0 1000 300" style="width:100%;height:auto;display:block" role="img" aria-label="Income minus Expenses equals Cash flow">'
+  +'<text x="0" y="26" font-size="15" font-weight="900" letter-spacing="2" fill="#d99a26">'
+  +L("WORKED EXAMPLE — ILLUSTRATIVE FIGURES","مثال تطبيقي — أرقام توضيحية")+'</text>';
+ panels.forEach(function(pn,i){var x=10+i*335;
+  o+='<rect x="'+x+'" y="44" width="300" height="150" rx="18" fill="'+pn[2]+'18" stroke="'+pn[2]+'" stroke-width="2.5"/>'
+   +'<text x="'+(x+150)+'" y="88" text-anchor="middle" font-size="21" font-weight="800" fill="var(--heading,#0d1f3c)">'+pn[0]+'</text>'
+   +'<text x="'+(x+150)+'" y="132" text-anchor="middle" font-size="34" font-weight="900" fill="'+pn[2]+'">'+pn[1]+'</text>'
+   +'<rect x="'+(x+10)+'" y="152" width="280" height="20" rx="10" fill="#dbe3ee"/>'
+   +'<rect x="'+(x+10)+'" y="152" width="'+Math.max(pn[3],8)+'" height="20" rx="10" fill="'+pn[2]+'"/>';
+  if(signs[i])o+='<text x="'+(x+317)+'" y="132" text-anchor="middle" font-size="38" font-weight="900" fill="var(--heading,#0d1f3c)">'+signs[i]+'</text>';});
+ o+='<text x="0" y="232" font-size="16" fill="var(--ink,#22354d)">'
+  +L("Insight: expenses are 10,000 more than income — a negative month is paid from savings or debt. Fix it in the budget, do not ignore it.",
+     "رؤية: المصروفات أكثر من الدخل — الشهر السالب يُدفع من المدخرات أو الديون.")+'</text>'
+  +'<text x="0" y="262" font-size="14" fill="var(--muted,#5b6b82)">'
+  +L("Source: worked example above (70,000 − 80,000 = (10,000)). Your real month is the line below.",
+     "المصدر: المثال أعلاه. شهرك الحقيقي في السطر التالي.")+'</text></svg>';
+ host.innerHTML=o;
+ f.insertAdjacentElement("beforebegin",host);
+ f.style.display="none";if(ex)ex.style.display="none";
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(build,600);});
+setTimeout(build,1000);setTimeout(build,2200);
+})();
+</script>
+
+<script>
+/* Net surplus dynamic (Walter 25 Dec 2026): LEFT = selected month/basis
+   net surplus big; RIGHT = 12 month bars moving with selection (gold =
+   selected month, values follow Actual/Budget/Forecast). */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+function fmt(v){return (typeof money==="function")?money(v):Math.round(v).toLocaleString();}
+function draw(){
+ var host=document.querySelector('[data-gestalt-svg="net-surplus-months"]');
+ if(!host||typeof pfMonth==="undefined")return;
+ var assess=host.closest(".fw-assess");
+ if(assess&&host.parentElement!==assess.parentElement)
+  assess.insertAdjacentElement("afterend",host);
+ var md=(typeof pfMode!=="undefined"&&pfMode)?pfMode:"b";
+ var vals=[],max=1;
+ for(var m=1;m<=12;m++){var c;try{c=pfCalc(pfVal(m,md)||{});}catch(e){c={sur:0};}
+  vals.push(c.sur);max=Math.max(max,Math.abs(c.sur));}
+ var sel=vals[pfMonth-1];
+ var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ var lab=md==="a"?L("Actual","الفعلي"):md==="f"?L("Forecast","التوقع"):L("Budget","الميزانية");
+ var o='<svg viewBox="0 0 1000 270" style="width:100%;height:auto;display:block" role="img" aria-label="Net surplus dynamic month bars">'
+  +'<rect x="0" y="30" width="270" height="170" rx="18" fill="'+(sel<0?"#d64545":"#15976f")+'18" stroke="'+(sel<0?"#d64545":"#15976f")+'" stroke-width="2.5"/>'
+  +'<text x="24" y="72" font-size="16" font-weight="800" fill="var(--muted,#5b6b82)">'+L("NET SURPLUS","صافي الفائض")+'</text>'
+  +'<text x="24" y="118" font-size="38" font-weight="900" fill="'+(sel<0?"#d64545":"var(--heading,#0d1f3c)")+'">'+fmt(sel)+'</text>'
+  +'<text x="24" y="152" font-size="17" font-weight="800" fill="#d99a26">'+MN[pfMonth-1]+' '+pfYear+' · '+lab+'</text>'
+  +'<text x="24" y="180" font-size="13" fill="var(--muted,#5b6b82)">'+L("Income − Personal Expenses","الدخل − المصروفات الشخصية")+'</text>';
+ vals.forEach(function(v,i){var x=305+i*57,h=Math.abs(v)/max*130,y=v>=0?200-h:200;
+  o+='<rect x="'+x+'" y="'+y+'" width="40" height="'+Math.max(h,2)+'" rx="7" fill="'+(v<0?"#d64545":"#15976f")+'"'
+   +(i+1===pfMonth?' stroke="#d99a26" stroke-width="5"':"")+'><title>'+MN[i]+": "+fmt(v)+"</title></rect>"
+   +(i+1===pfMonth?'<text x="'+(x+20)+'" y="'+(y-10)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#d99a26">'+fmt(v)+'</text>':"")
+   +'<text x="'+(x+20)+'" y="228" text-anchor="middle" font-size="14" font-weight="'+(i+1===pfMonth?"900":"600")+'" fill="var(--heading,#0d1f3c)">'+MN[i]+'</text>';});
+ o+='<line x1="295" y1="200" x2="990" y2="200" stroke="#9aa9bd" stroke-width="2"/>'
+  +'<text x="0" y="260" font-size="13" fill="var(--muted,#5b6b82)">'
+  +L("Source: Planner, "+lab+" basis. Left = "+MN[pfMonth-1]+" selected; gold bar moves with month selector. Net surplus = Income − Personal Expenses.",
+     "المصدر: المخطط. الشريط الذهبي يتحرك مع الشهر المحدد.")+'</text></svg>';
+ if(host.innerHTML!==o)host.innerHTML=o;
+ host.setAttribute("data-net-surplus-month",String(pfMonth));
+ host.setAttribute("data-net-surplus-basis",md);
+ host.setAttribute("data-net-surplus-value",String(Math.round(sel)));
+}
+setTimeout(draw,1200);setTimeout(draw,2400);setInterval(draw,800);
+})();
+</script>
+
+<script>
+/* Practice links From/To + back to live (Walter 25 Dec 2026): every
+   practice tool names where its numbers come from, where they go
+   (nowhere — never My Data), and a button back to its live screen. */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+var MAP={
+ nwTool:["networth",L("Net Worth (SALN)","صافي الثروة")],
+ spendingTool:["budgeting",L("Personal Budgeting / Record Once","الميزانية الشخصية")],
+ budgetTool:["budgeting",L("Budget planner","مخطط الميزانية")],
+ timingTool:["cashflow",L("Cash Flow","التدفق النقدي")],
+ investmentTool:["investments",L("Investments","الاستثمارات")],
+ nwPlanTool:["networth",L("Net Worth (SALN)","صافي الثروة")]
+};
+function bar(tool,view,label){
+ if(tool.querySelector("[data-practice-links]"))return;
+ var d=document.createElement("div");
+ d.setAttribute("data-practice-links",view);
+ d.style.cssText="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;padding:12px 16px;border:1px dashed #d99a26;border-radius:14px;background:rgba(217,154,38,.08)";
+ d.innerHTML="<span><b>"+L("From:","من:")+"</b> "
+  +L("numbers typed in this practice tool","أرقام تُكتب في أداة التدريب")
+  +" &nbsp;→&nbsp; <b>"+L("To:","إلى:")+"</b> "
+  +L("nowhere — practice only, never enters My Data","لا مكان — للتدريب فقط")+"</span>";
+ var b=document.createElement("button");b.type="button";b.className="btn small";
+ b.textContent=L("← Back to live: ","← العودة إلى المباشر: ")+label;
+ b.addEventListener("click",function(){
+  if(typeof window.showView==="function")window.showView(view);});
+ d.appendChild(b);
+ tool.insertBefore(d,tool.children[1]||null);
+}
+function build(){
+ Object.keys(MAP).forEach(function(id){
+  var t=document.getElementById(id);
+  if(t&&t.closest("#practice"))bar(t,MAP[id][0],MAP[id][1]);});
+ var cp=document.querySelector('[data-practice-badge="cash-profit"]');
+ if(cp){var sec=cp.closest("section")||cp.parentElement;
+  if(sec&&sec.closest("#practice"))bar(sec,"cashflow",L("Cash Flow","التدفق النقدي"));}
+}
+document.addEventListener("DOMContentLoaded",function(){
+ setTimeout(build,1100);setTimeout(build,2200);});
+setTimeout(build,1700);setTimeout(build,3200);setInterval(build,2500);
+})();
+</script>
+
+<script>
+/* Chapter-number practice designs (Walter 25 Dec 2026): every practice
+   tool carries its number — Practice 01 to 07 — in the design. */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar";}
+function L(en,a){return ar()?a:en;}
+var MAP=[
+ ["nwTool","01",L("Net Worth calculator","حاسبة صافي الثروة")],
+ ["spendingTool","02",L("Spending Log","سجل الإنفاق")],
+ ["budgetTool","03",L("Budget split 50/30/20","تقسيم الميزانية")],
+ ["timingTool","04",L("Cash timing exercise","تمرين توقيت النقد")],
+ ["investmentTool","05",L("Growth simulator","محاكاة النمو")],
+ ["nwPlanTool","06",L("Project Net Worth improvement","توقّع تحسّن صافي الثروة")]
+];
+function badge(tool,num,name){
+ if(!tool||tool.querySelector("[data-practice-number]"))return;
+ var d=document.createElement("div");
+ d.setAttribute("data-practice-number",num);
+ d.style.cssText="display:flex;align-items:center;gap:14px;margin:0 0 12px";
+ d.innerHTML='<span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#d99a26;color:#1c1405;font-size:22px;font-weight:900">'+num+'</span>'
+  +'<span style="font-size:1.15rem;font-weight:900;color:var(--heading,#0d1f3c)">'
+  +L("Practice ","تدريب ")+num+" — "+name+"</span>";
+ tool.insertBefore(d,tool.firstChild);
+}
+function build(){
+ MAP.forEach(function(m){
+  var t=document.getElementById(m[0]);
+  if(t&&t.closest("#practice"))badge(t,m[1],m[2]);});
+ var cp=document.querySelector('[data-practice-badge="cash-profit"]');
+ if(cp){var sec=cp.closest("section")||cp.parentElement;
+  if(sec&&sec.closest("#practice"))
+   badge(sec,"07",L("Cash flow vs profit","التدفق النقدي مقابل الربح"));}
+ var view=document.getElementById("practice");
+ if(view){var secs=[].slice.call(view.querySelectorAll(":scope > section"))
+   .filter(function(s){return s.querySelector("[data-practice-number]");})
+   .sort(function(a,b){return a.querySelector("[data-practice-number]").dataset.practiceNumber
+     .localeCompare(b.querySelector("[data-practice-number]").dataset.practiceNumber);});
+  secs.forEach(function(s){view.appendChild(s);});}
+}
+document.addEventListener("DOMContentLoaded",function(){
+ setTimeout(build,1200);setTimeout(build,2400);});
+setTimeout(build,1800);setTimeout(build,3400);setInterval(build,2500);
+})();
+</script>
 </body>
 </html>
