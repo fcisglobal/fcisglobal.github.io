@@ -17738,6 +17738,12 @@ function refresh(){
     ["3 "+L("Invest small","استثمر قليلًا"),3,"#7c3aed","3",""],["4 "+L("Avoid debt","تجنب الدين"),2,"#ee745f","4",""],
     ["5 "+L("Extra income","دخل إضافي"),1,"#d99a26","5",""]],
    L("Source: 5 extra saving ideas above.","المصدر: أفكار الادخار الخمس أعلاه.")));
+  var ff=findHead("path to financial freedom");
+  panel("financial-freedom",ff?ff.parentElement:null,flow(
+   L("Path to financial freedom — 4 stages","الطريق إلى الحرية المالية — 4 مراحل"),
+   [[[L("Stages","المراحل"),"","#15976f"],[["01 "+L("Vision","الرؤية"),"#2878e5"],["02 "+L("Frugality","الاقتصاد"),"#15976f"],["03 "+L("Safety nets","شبكات الأمان"),"#d99a26"],["04 "+L("Freedom","الحرية"),"#7c3aed"]]]],
+   L("Source: Personal finance tips: the path to financial freedom (BSP), four stages above.",
+     "المصدر: نصائح التمويل الشخصي: الطريق إلى الحرية المالية.")));
   panel("how-why",document.getElementById("howItConnects"),flow(
    L("How and Why — one door, three habits","كيف ولماذا — باب واحد وثلاث عادات"),
    [[[L("How","كيف"),"","#15976f"],[[L("Pay yourself first","ادفع لنفسك أولًا"),"#15976f"],[L("Record once","سجّل مرة"),"#2878e5"],[L("Look once","انظر مرة"),"#183b68"]]],
