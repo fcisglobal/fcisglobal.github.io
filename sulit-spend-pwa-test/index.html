@@ -18619,5 +18619,311 @@ table.kai-ws-table.ss-two-col td:last-child,table.kai-ws-table:not(:has(td:nth-c
  .sb-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 </style>
+
+<style id="batchTabsWhyAssessInvest20261226Css">
+/* 1) Overview tabs emphasis (Walter phone screenshot 2026-12-26) */
+.ov-tabs{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 2px 10px #10264b1f}
+.ov-tabs .ov-tab{flex:1 1 30%;min-height:48px;padding:11px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--heading);font-weight:900;font-size:1rem;line-height:1.2;white-space:normal}
+.ov-tabs .ov-tab:hover{border-color:var(--gold-500,#c9a227);color:var(--heading)}
+.ov-tabs .ov-tab[aria-selected=true]{background:#0d1f3c;color:#f6cf7d;border-color:#c9a227;box-shadow:0 3px 10px #10264b40}
+[data-theme=dark] .ov-tabs .ov-tab{background:#16294a;color:#eaf1fb;border-color:#33507e}
+[data-theme=dark] .ov-tabs .ov-tab[aria-selected=true]{background:#f6cf7d;color:#0d1f3c;border-color:#f6cf7d}
+@media(max-width:640px){.ov-tabs .ov-tab{flex:1 1 42%;min-height:52px;font-size:1.02rem}}
+/* 2) Deepest why SVG panel */
+.why-svg-panel{margin:14px 0 18px;border:2px solid #c9a227;border-radius:18px;padding:14px;background:linear-gradient(135deg,var(--surface),var(--t-gold,#fdf6e0));box-shadow:0 4px 16px #10264b26}
+[data-theme=dark] .why-svg-panel{background:linear-gradient(135deg,#12233f,#1d2f1a)}
+.why-svg-panel svg{width:100%;height:auto;display:block}
+.why-svg-ins{margin:10px 2px 2px;font-size:.98rem;line-height:1.55;color:var(--ink)}
+.why-svg-src{margin:4px 2px 0;font-size:.85rem;color:var(--muted)}
+/* 3) Initial assessment selectors */
+.fa-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.fa-sel label{font-weight:900;color:var(--heading);font-size:.95rem}
+.fa-sel select{width:auto;flex:0 1 auto;min-height:44px;padding:8px 12px;border:2px solid #c9a227;border-radius:10px;background:var(--surface);color:var(--heading);font:inherit;font-weight:800}
+.fa-basis{display:inline-block;padding:5px 12px;border-radius:99px;background:#0d1f3c;color:#f6cf7d;font-weight:900;font-size:.9rem}
+.fa-src{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+/* 4) Invest amount source */
+.inv-src{margin-top:8px;border:1.5px solid #c9a227;border-radius:12px;padding:10px 12px;background:var(--t-gold,#fdf6e0);color:var(--ink);font-size:.94rem;line-height:1.55}
+[data-theme=dark] .inv-src{background:#2a2410;color:#f3ead0}
+.inv-src b{color:var(--heading)}[data-theme=dark] .inv-src b{color:#f6cf7d}
+.inv-src .inv-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.inv-src button{min-height:40px}
+.ready-amt input{font-size:1.25rem;font-weight:900;color:var(--heading)}
+</style>
+<script id="batchTabsWhyAssessInvest20261226Js">
+(function(){
+"use strict";
+var ar=function(){return typeof lang!=="undefined"&&lang==="ar";};
+var M=function(v){return (typeof money==="function")?money(Math.round(v)):String(Math.round(v));};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var basisKey=function(){var k=(typeof pfMode!=="undefined")?pfMode:"b";return (k==="a"||k==="b"||k==="f")?k:"b";};
+var basisLab=function(k){return ar()?(k==="a"?"الفعلي":k==="f"?"التوقع":"الميزانية"):(k==="a"?"Actual":k==="f"?"Forecast":"Budget");};
+function recFor(y,m,k){
+  var r=((typeof PF!=="undefined"&&PF.data&&PF.data[y])||{})[m]||{};
+  var has=function(o){return o&&Object.keys(o).length&&typeof pfHas==="function"?pfHas(o):!!(o&&Object.keys(o).length);};
+  if(k==="b")return has(r.b)?r.b:null;
+  if(k==="f")return has(r.a)?r.a:(has(r.fc)?r.fc:(has(r.b)?r.b:null));
+  return has(r.a)?r.a:null;
+}
+function monthsFor(){
+  if(typeof fwPeriod!=="undefined"&&fwPeriod==="ytd")return Array.from({length:pfMonth},function(_,i){return i+1;});
+  if(typeof fwPeriod!=="undefined"&&fwPeriod==="year")return Array.from({length:12},function(_,i){return i+1;});
+  return [pfMonth];
+}
+function assessData(){
+  var k=basisKey(),ms=monthsFor(),rows=[];
+  ms.forEach(function(m){var o=recFor(pfYear,m,k);if(o)rows.push({m:m,o:o});});
+  var T=(typeof pfSum==="function")?pfSum(rows.map(function(r){return r.o;})):{inc:0,f:0,v:0,h:0,save:0,ph:0};
+  return {k:k,ms:ms,rows:rows,T:T,inc:T.inc,exp:T.f+T.v+T.h,net:T.inc-(T.f+T.v+T.h),save:T.save,after:T.inc-(T.f+T.v+T.h)-T.save};
+}
+/* ---- 3) Initial assessment: dynamic month + basis + visible period dropdown ---- */
+function ensureAssessSel(){
+  var box=document.querySelector(".fw-assess");if(!box||document.getElementById("faPeriodSel"))return;
+  var ft0=document.getElementById("faText");var host=ft0?ft0.parentElement:box.firstElementChild;if(!host)return;
+  var d=document.createElement("div");d.className="fa-sel";d.id="faSel";
+  d.innerHTML='<span class="fa-basis" id="faBasis"></span>'
+    +'<label for="faMonthSel">'+(ar()?"الشهر":"Month")+'</label><select id="faMonthSel" aria-label="Month"></select>'
+    +'<label for="faPeriodSel">'+(ar()?"الفترة":"Period")+'</label><select id="faPeriodSel" aria-label="Period">'
+    +'<option value="mom">'+(ar()?"شهري (الشهر المحدد)":"Month (selected month)")+'</option>'
+    +'<option value="ytd">'+(ar()?"منذ بداية السنة حتى الشهر المحدد":"Year to date (January to selected month)")+'</option>'
+    +'<option value="year">'+(ar()?"السنة كاملة":"Full year")+'</option></select>';
+  var h=host.querySelector("h3");if(h&&h.nextSibling)host.insertBefore(d,h.nextSibling);else host.appendChild(d);
+  var src=document.createElement("p");src.className="fa-src";src.id="faSrc";host.appendChild(src);
+  document.getElementById("faMonthSel").addEventListener("change",function(e){
+    if(typeof pfSelect==="function")pfSelect(+e.target.value);else{pfMonth=+e.target.value;renderAll();}
+  });
+  document.getElementById("faPeriodSel").addEventListener("change",function(e){
+    fwPeriod=e.target.value;
+    var g=document.getElementById("gPeriod");if(g)g.value=fwPeriod;
+    if(typeof updateFramework==="function")updateFramework();else renderAll();
+  });
+}
+function renderAssess2(){
+  ensureAssessSel();
+  var faInc=document.getElementById("faInc");if(!faInc||typeof PF==="undefined")return;
+  var d=assessData(),T=d.T,n=d.rows.length;
+  var monName=function(m){return new Date(pfYear,m-1,1).toLocaleDateString(ar()?"ar-SA-u-ca-gregory-nu-latn":"en-US",{month:"short",year:"numeric"});};
+  var per=(typeof fwPeriod!=="undefined"&&fwPeriod==="ytd")?((ar()?"يناير–":"Jan–")+monName(pfMonth))
+        :(typeof fwPeriod!=="undefined"&&fwPeriod==="year")?((ar()?"السنة ":"Full year ")+pfYear):monName(pfMonth);
+  var ms=document.getElementById("faMonthSel");
+  if(ms){var sig=pfYear+"-"+(ar()?"ar":"en");
+    if(ms.dataset.sig!==sig){ms.innerHTML=Array.from({length:12},function(_,i){return '<option value="'+(i+1)+'">'+monName(i+1)+'</option>';}).join("");ms.dataset.sig=sig;}
+    if(ms.value!==String(pfMonth))ms.value=String(pfMonth);}
+  var ps=document.getElementById("faPeriodSel");
+  if(ps&&typeof fwPeriod!=="undefined"&&ps.value!==fwPeriod)ps.value=fwPeriod;
+  var fb=document.getElementById("faBasis");
+  if(fb)fb.textContent="● "+basisLab(d.k)+" · "+per;
+  var sp=d.inc>0?d.exp/d.inc*100:0,av=Math.max(0,100-sp);
+  var set=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t;};
+  set("faPer",per+" · "+basisLab(d.k)+(n&&n<d.ms.length?(" · "+n+" / "+d.ms.length+(ar()?" أشهر لها أرقام":" months have figures")):""));
+  set("faInc",n?M(d.inc):"–");set("faExp",n?"−"+M(d.exp):"–");
+  set("faNet",n?((d.net<0?"−":"")+M(Math.abs(d.net))):"–");
+  var fn=document.getElementById("faNet");if(fn&&fn.parentElement)fn.parentElement.classList.toggle("neg",d.net<0);
+  var bo=document.getElementById("faBo"),br=document.getElementById("faBr");
+  if(bo)bo.style.width=Math.min(100,sp).toFixed(1)+"%";if(br)br.style.width=av.toFixed(1)+"%";
+  set("faPct",!n?"":(ar()?(Math.round(sp)+"% مُنفق · "+Math.round(av)+"% متاح"):(Math.round(sp)+"% spent · "+Math.round(av)+"% available")));
+  var ft=document.getElementById("faText"),fi=document.getElementById("faIns");
+  if(!n){
+    if(ft)ft.textContent=ar()?("لا توجد أرقام "+basisLab(d.k)+" لهذه الفترة بعد. اختر أساسًا آخر أو أدخل الأرقام في مخطط الميزانية.")
+      :("No "+basisLab(d.k)+" figures for this period yet. Choose another basis above, or enter figures in the Budget planner.");
+    if(fi)fi.innerHTML="";
+  }else{
+    var unit=d.ms.length>1?(ar()?"عن الفترة":"for the period"):(ar()?"هذا الشهر":"this month");
+    if(ft)ft.innerHTML=ar()
+      ?("دخل قدره <b>"+M(d.inc)+"</b> "+unit+" ("+basisLab(d.k)+")، ناقص مصروفات قدرها <b>"+M(d.exp)+"</b> (ثابتة "+M(T.f)+"، ومتغيرة "+M(T.v)+(T.ph>0?("، منها "+M(T.ph)+" للأسرة في الوطن"):"")+")، يترك صافي فائض قدره <b>"+M(d.net)+"</b>"+(n>1?("، أي نحو "+M(d.net/n)+" شهريًا"):"")+".")
+      :("Income of <b>"+M(d.inc)+"</b> "+unit+" ("+basisLab(d.k)+"), less expenses of <b>"+M(d.exp)+"</b> (fixed "+M(T.f)+", variable "+M(T.v)+(T.ph>0?(", of which "+M(T.ph)+" goes to family back home"):"")+"), leaves <b>"+M(d.net)+"</b> of net surplus"+(n>1?(", about "+M(d.net/n)+" a month"):"")+".");
+    var cats=[[ar()?"المصروفات المتغيرة":"Variable spending",T.v],[ar()?"المصروفات الثابتة":"Fixed costs",T.f]].sort(function(a,b){return b[1]-a[1];});
+    var top=cats[0],topPct=d.exp?top[1]/d.exp*100:0,lvl,s1;
+    if(d.net<0){lvl="neg";s1=ar()?("المصروفات تتجاوز الدخل بـ "+M(-d.net)+". ابدأ بتقليص الإنفاق المتغير."):("Expenses exceed income by "+M(-d.net)+". Trim variable spending first.");}
+    else if(sp<=50){lvl="pos";s1=ar()?("المصروفات تأخذ "+Math.round(sp)+"% فقط من الدخل؛ لديك مجال قوي لتدفع لنفسك أولًا."):("Expenses take only "+Math.round(sp)+"% of income, so there is strong room to pay yourself first.");}
+    else if(sp<=80){lvl="mid";s1=ar()?("المصروفات تأخذ "+Math.round(sp)+"% من الدخل؛ وضع مقبول، لكن راجع الإنفاق المتغير."):("Expenses take "+Math.round(sp)+"% of income. Workable, but review variable spending to free up more.");}
+    else{lvl="neg";s1=ar()?("لا يتبقى إلا "+Math.round(av)+"% من الدخل؛ الوضع ضيق."):("Only "+Math.round(av)+"% of income is left. It is tight, so start with a small, fixed saving.");}
+    var s2=top[1]>0?(ar()?("أكبر بند هو "+top[0]+": "+M(top[1])+" ("+Math.round(topPct)+"% من المصروفات)."):(top[0]+" is the largest item: "+M(top[1])+" ("+Math.round(topPct)+"% of expenses).")):"";
+    var s3=d.save>0?(d.after>=0
+      ?(ar()?("بعد الادخار المخطط ("+M(d.save)+") يبقى "+M(d.after)+" صافي نقد."):("After planned savings of "+M(d.save)+", "+M(d.after)+" remains as net surplus."))
+      :(ar()?("الادخار المخطط ("+M(d.save)+") يتجاوز صافي الفائض بـ "+M(-d.after)+"."):("Planned savings of "+M(d.save)+" exceed net surplus by "+M(-d.after)+". Lower them or spread them over more months.")))
+      :(ar()?"لم تُخطَّط مدخرات بعد؛ حوّل جزءًا من الفائض إلى الادخار يوم استلام الراتب.":"No savings planned yet. Move part of the surplus into savings on payday.");
+    if(fi){fi.className="fa-ins "+lvl;fi.innerHTML="<b>"+(ar()?"رؤية:":"Insight:")+"</b> "+s1+" "+s2+" "+s3;}
+  }
+  var strip=document.getElementById("faStrip");
+  if(strip){
+    var all=Array.from({length:12},function(_,i){var o=recFor(pfYear,i+1,d.k);
+      return {m:i+1,nd:o?(function(c){return c.inc-c.f-c.v-c.h;})(pfCalc(o)):null};});
+    var mx=Math.max.apply(null,[1].concat(all.filter(function(x){return x.nd!==null;}).map(function(x){return Math.abs(x.nd);})));
+    strip.innerHTML=all.map(function(x){
+      var on=d.ms.indexOf(x.m)>=0,hgt=x.nd===null?0:Math.max(4,Math.abs(x.nd)/mx*44);
+      return '<button type="button" class="fs-c'+(on?" on":"")+(x.m===pfMonth?" sel":"")+'" onclick="pfSelect('+x.m+')" title="'+monName(x.m)+": "+(x.nd===null?"–":M(x.nd))+'"><i class="'+(x.nd!==null&&x.nd<0?"neg":"")+'" style="height:'+hgt.toFixed(0)+'px"></i><span>'+(ar()?x.m:monName(x.m).slice(0,1))+'</span></button>';
+    }).join("");
+  }
+  var src=document.getElementById("faSrc");
+  if(src)src.textContent=(ar()?"المصدر: مخطط الميزانية · ":"Source: Budget planner · ")+basisLab(d.k)+" · "+per
+    +(ar()?" · غيّر الشهر أو الفترة أو الأساس في الأعلى وستتحرك الأرقام والرؤية معًا.":" · Change Month, Period or Actual/Budget/Forecast above and the figures and insight move together.");
+}
+/* ---- 4) Invest amount: linked from Capital Invested (net) + surplus ---- */
+var invOverride=false;
+try{invOverride=localStorage.getItem("fcis-invest-override")==="1";}catch(e){}
+function capitalNet(){
+  /* same source as Capital Invested (net) tab: Retirement Savings +
+     Savings Plan Account in Things I Own minus corresponding Loans I Owe;
+     committed monthly = retire + eduhomepen Planner/commitment lines */
+  var y=pfYear,m=pfMonth;
+  var ownBal=function(prefix){var it=((PF&&PF.own)||[]).filter(function(x){
+      return String(x.name||"").trim().toLowerCase().indexOf(prefix)===0;})[0];
+    if(!it)return null;
+    var v=(it.vals&&it.vals[m-1]!=null)?+it.vals[m-1]:((it.v0!=null&&it.v0!=="")?+it.v0:(+it.val||0));
+    return isFinite(v)?Math.max(0,v):0;};
+  var oweBal=function(prefix){var it=((PF&&PF.owe)||[]).filter(function(x){
+      return String(x.name||"").trim().toLowerCase().indexOf(prefix)===0;})[0];
+    if(!it)return 0;
+    var v=(it.bals&&it.bals[m-1]!=null)?+it.bals[m-1]:((it.prin!=null&&it.prin!=="")?+it.prin:(+it.due||0));
+    return isFinite(v)?Math.max(0,v):0;};
+  var committed=function(id){var mon=0,paid=0,has=false;
+    ((PF&&PF.commit)||[]).forEach(function(c){if(c.item!==id)return;has=true;
+      var k=y*12+m-((+c.sy||y)*12+(+c.sm||1))+1,n=+c.n||0;
+      if(k>=1&&(n===0||k<=n))mon+=+c.amt||0;
+      paid+=(+c.amt||0)*Math.max(0,Math.min(k,n||k));});
+    if(mon===0){var o=recFor(y,m,basisKey())||recFor(y,m,"b");
+      if(o&&o.x&&o.x[id]!=null)mon=+o.x[id]||0;}
+    return {mon:mon,paid:paid};};
+  var cr=committed("retire"),cp=committed("eduhomepen");
+  var rb=ownBal("retirement savings"),pb=ownBal("savings plan account");
+  if(rb===null)rb=cr.paid;if(pb===null)pb=cp.paid;
+  var ro=oweBal("retirement savings"),po=oweBal("savings plan account");
+  return {y:y,m:m,retBal:rb,planBal:pb,capital:rb+pb,retOwe:ro,planOwe:po,
+          owe:ro+po,net:(rb-ro)+(pb-po),retMon:cr.mon,planMon:cp.mon,
+          monthly:cr.mon+cp.mon};
+}
+function investLinked(){
+  var c=null;try{c=capitalNet();}catch(e){console.error(e);}
+  var k=basisKey(),nets=[];
+  for(var m=1;m<=12;m++){var o=recFor(pfYear,m,k);if(o){var cc=pfCalc(o);nets.push(cc.inc-cc.f-cc.v-cc.h-cc.save);}}
+  var avgNet=nets.length?nets.reduce(function(t,x){return t+x;},0)/nets.length:0;
+  var committed=c?Math.max(0,c.monthly||0):0;
+  var capNet=c?(c.net||0):0;
+  var linked=Math.max(0,Math.round(Math.min(committed,Math.max(0,avgNet))));
+  if(linked<=0&&committed>0&&avgNet>0)linked=Math.max(0,Math.round(Math.min(committed,avgNet)));
+  return {c:c,k:k,avgNet:avgNet,committed:committed,capNet:capNet,linked:linked,months:nets.length};
+}
+function ensureInvSrc(){
+  var inp=document.getElementById("invPlanAmt");if(!inp||document.getElementById("invSrc"))return;
+  var d=document.createElement("div");d.className="inv-src";d.id="invSrc";
+  inp.parentElement.appendChild(d);
+  inp.addEventListener("input",function(){
+    invOverride=true;try{localStorage.setItem("fcis-invest-override","1");
+      localStorage.setItem("fcis-invest-plan",String(Math.max(0,Number(inp.value)||0)));}catch(e){}
+    renderInvest();
+  });
+}
+function renderInvest(){
+  ensureInvSrc();
+  var inp=document.getElementById("invPlanAmt"),box=document.getElementById("invSrc");
+  if(!inp||!box)return;
+  var L=investLinked(),cur=(typeof currency!=="undefined"&&currency)?currency:"";
+  var mon=(typeof pfMonth!=="undefined")?new Date(pfYear,pfMonth-1,1).toLocaleDateString(ar()?"ar-SA-u-ca-gregory-nu-latn":"en-US",{month:"short",year:"numeric"}):"";
+  if(!invOverride&&document.activeElement!==inp){
+    inp.value=L.linked>0?L.linked:"";
+    try{localStorage.setItem("fcis-invest-plan",String(L.linked));}catch(e){}
+  }
+  var shown=Math.max(0,Number(inp.value)||0);
+  var hint=document.getElementById("invPlanHint");
+  if(hint)hint.textContent=ar()
+    ?("مرتبط بصافي رأس المال المستثمر وفائض "+basisLab(L.k)+".")
+    :("Linked from Net Capital Invested + "+basisLab(L.k)+" surplus — not an empty box.");
+  box.innerHTML=(ar()
+    ?("<b>من أين يأتي هذا المبلغ؟</b> صافي رأس المال المستثمر ("+mon+"): ما تملكه "+M(L.c?L.c.capital:0)+" − القروض المقابلة "+M(L.c?L.c.owe:0)+" = <b>"+M(L.capNet)+" "+cur+"</b>. "
+      +"نموه الشهري الملتزم به "+M(L.committed)+" "+cur+"، ومتوسط صافي فائض "+basisLab(L.k)+" بعد الادخار المخطط "+M(L.avgNet)+" "+cur+" شهريًا. "
+      +"المبلغ المرتبط = الأصغر منهما = <b>"+M(L.linked)+" "+cur+" شهريًا</b>."+(invOverride?(" أنت عدّلته يدويًا إلى "+M(shown)+"."):""))
+    :("<b>Where this amount comes from:</b> Net Capital Invested ("+mon+"): Things I Own "+M(L.c?L.c.capital:0)+" − corresponding Loans I Owe "+M(L.c?L.c.owe:0)+" = <b>"+M(L.capNet)+" "+cur+"</b>. "
+      +"Its committed monthly growth is "+M(L.committed)+" "+cur+", and your average "+basisLab(L.k)+" net surplus after planned savings is "+M(L.avgNet)+" "+cur+" a month. "
+      +"Linked amount = the smaller of the two = <b>"+M(L.linked)+" "+cur+" a month</b>."+(invOverride?(" You overrode it manually to "+M(shown)+"."):"")))
+    +'<div class="inv-links">'
+    +'<button type="button" class="btn small" onclick="showView(\'networth\');setTimeout(function(){var e=document.getElementById(\'nwCapital\');if(e)e.scrollIntoView({block:\'start\'})},350)">'
+    +(ar()?"افتح صافي رأس المال المستثمر ←":"Open Net Capital Invested →")+'</button>'
+    +(invOverride?'<button type="button" class="btn small ghost" id="invUseLinked">'+(ar()?"استخدم المبلغ المرتبط":"Use linked amount")+'</button>':"")
+    +'</div><div style="margin-top:6px;font-size:.85rem;opacity:.85">'
+    +(ar()?"المصدر: صافي الثروة (SALN) · رأس المال المستثمر (الصافي) + مخطط الميزانية ("+basisLab(L.k)+"). يتغيّر مع الشهر والأساس."
+         :"Source: Net Worth (SALN) · Capital Invested (net) + Budget planner ("+basisLab(L.k)+"). Moves with month and basis.")
+    +'</div>';
+  var b=document.getElementById("invUseLinked");
+  if(b)b.addEventListener("click",function(){invOverride=false;
+    try{localStorage.setItem("fcis-invest-override","0");}catch(e){}renderInvest();
+    if(typeof renderReady==="function")try{renderReady();}catch(e){}});
+}
+/* ---- 2) Deepest why SVG + Gestalt, seasoned CFO ---- */
+function ensureWhyPanel(){
+  var w=document.getElementById("whyWorksheet");if(!w||document.getElementById("whySvgPanel"))return;
+  var d=document.createElement("div");d.className="why-svg-panel";d.id="whySvgPanel";
+  var lead=w.querySelector(".why-lead");
+  if(lead&&lead.nextSibling)w.insertBefore(d,lead.nextSibling);else w.appendChild(d);
+}
+function renderWhyPanel(){
+  ensureWhyPanel();
+  var p=document.getElementById("whySvgPanel");if(!p)return;
+  var reason=(document.getElementById("whyReason")||{}).value||"";
+  var years=Number((document.getElementById("whyYears")||{}).value)||5;
+  var rows=(typeof whyRows!=="undefined"&&Array.isArray(whyRows))?whyRows:[];
+  var filled=rows.filter(function(r){return r&&String(r.target||"").trim();}).length;
+  var total=Math.max(rows.length,1),pct=Math.round(filled/total*100);
+  var dark=document.documentElement.dataset.theme==="dark";
+  var ink=dark?"#eaf1fb":"#0d1f3c",mut=dark?"#a9bcd6":"#5a6b82";
+  var reasonTxt=reason.trim()?reason.trim():(ar()?"اكتب سببك الأعمق بالأسفل":"Write your deepest why below");
+  var wrap=function(t,n){var words=String(t).split(/\s+/),lines=[],cur="";
+    words.forEach(function(w){if((cur+" "+w).trim().length>n){lines.push(cur.trim());cur=w;}else cur+=" "+w;});
+    if(cur.trim())lines.push(cur.trim());return lines.slice(0,3);};
+  var rl=wrap(reasonTxt,34);
+  var nodes=rows.slice(0,5).map(function(r,i){
+    var x=90+i*135,lab=esc(String((r&&r.focus)||("Focus "+(i+1))).slice(0,18));
+    var done=r&&String(r.target||"").trim();
+    return '<line x1="360" y1="118" x2="'+x+'" y2="196" stroke="#c9a227" stroke-width="2.5"/>'
+      +'<circle cx="'+x+'" cy="216" r="21" fill="'+(done?"#15976f":"#ffffff")+'" stroke="#0d1f3c" stroke-width="2.5"/>'
+      +'<text x="'+x+'" y="223" text-anchor="middle" font-size="16" font-weight="900" fill="'+(done?"#ffffff":"#0d1f3c")+'">'+(done?"✓":(i+1))+'</text>'
+      +'<text x="'+x+'" y="256" text-anchor="middle" font-size="12.5" font-weight="800" fill="'+ink+'">'+lab+'</text>';
+  }).join("");
+  p.innerHTML='<svg viewBox="0 0 720 285" role="img" aria-label="Deepest why">'
+    +'<rect x="8" y="8" width="704" height="269" rx="18" fill="'+(dark?"#0f1f38":"#ffffff")+'" stroke="#c9a227" stroke-width="2"/>'
+    +'<text x="360" y="40" text-anchor="middle" font-size="15" font-weight="900" letter-spacing="2" fill="#b8860b">'
+    +(ar()?"سببك الأعمق · ":"MY DEEPEST WHY · ")+years+(ar()?" سنوات":"-YEAR FOCUS")+'</text>'
+    +'<circle cx="360" cy="92" r="27" fill="#0d1f3c" stroke="#f6cf7d" stroke-width="3"/>'
+    +'<text x="360" y="101" text-anchor="middle" font-size="22" fill="#f6cf7d">★</text>'
+    +nodes
+    +'<rect x="70" y="262" width="580" height="0" fill="none"/></svg>'
+    +'<p class="why-svg-ins"><b>'+(ar()?"سببك: ":"Your why: ")+'</b>'+esc(reasonTxt)
+    +' · <b>'+filled+" / "+total+'</b> '+(ar()?"أهداف مكتوبة":"targets written")+' ('+pct+'%) · '
+    +(ar()?"الأفق":"Horizon")+' <b>'+years+' '+(ar()?"سنوات":"years")+'</b>. '
+    +(filled===total?(ar()?"كل مجالات التركيز لها هدف — راجعها شهريًا.":"Every focus area has a target — review monthly.")
+      :(ar()?"أكمل الأهداف الفارغة بالأسفل حتى يصبح السبب خطة.":"Complete the empty targets below so the why becomes a plan."))
+    +'</p><p class="why-svg-src">'+(ar()?"المصدر: ورقة سببك الأعمق بالأسفل — تتحدّث أثناء الكتابة.":"Source: your Deepest-why worksheet below — updates as you type.")+'</p>';
+  var svg=p.querySelector("svg");
+  if(svg){ /* reason lines under the star, inside the grouped figure */
+    var t=document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x","360");t.setAttribute("text-anchor","middle");
+    t.setAttribute("font-size","17");t.setAttribute("font-weight","900");t.setAttribute("fill",ink);
+    rl.forEach(function(l,i){var ts=document.createElementNS("http://www.w3.org/2000/svg","tspan");
+      ts.setAttribute("x","360");ts.setAttribute("dy",i===0?"0":"20");ts.textContent=l;t.appendChild(ts);});
+    t.setAttribute("y",String(138));svg.appendChild(t);
+  }
+}
+function renderAll(){try{renderAssess2();}catch(e){console.error(e);}
+  try{renderInvest();}catch(e){console.error(e);}
+  try{renderWhyPanel();}catch(e){console.error(e);}}
+/* hooks: every selector path re-renders this batch */
+["updateFramework","renderFlow","renderReady","updateWhyStatus","renderWhy"].forEach(function(n){
+  var f=window[n];if(typeof f==="function"&&!f.__batch2626){
+    var g=function(){var r=f.apply(this,arguments);renderAll();return r;};
+    g.__batch2626=true;window[n]=g;}
+});
+document.addEventListener("input",function(e){
+  var id=e.target&&e.target.id;
+  if(id==="whyReason"||id==="whyYears"||(e.target&&e.target.closest&&e.target.closest("#whyWorksheet")))renderWhyPanel();
+  if(id==="gMonth"||id==="gPeriod"||id==="gYear")setTimeout(renderAll,60);
+});
+document.addEventListener("change",function(e){
+  var id=e.target&&e.target.id;
+  if(id==="whyYears")renderWhyPanel();
+  if(id==="gMonth"||id==="gPeriod"||id==="gYear")setTimeout(renderAll,60);
+});
+setTimeout(renderAll,350);setTimeout(renderAll,1200);
+window.__batch2626Render=renderAll;
+})();
+</script>
 </body>
 </html>
