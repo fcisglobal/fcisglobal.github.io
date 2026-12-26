@@ -21,14 +21,14 @@
 <meta property="og:title" content="Sulit Spend · The Modern Guide to Personal Budgeting">
 <meta property="og:description" content="The modern guide to personal budgeting: plan your monthly budget, track your spending, prepare for emergencies and explore long-term growth. Free interactive calculators.">
 <meta property="og:url" content="https://fcisglobal.github.io/sulit-spend.html">
-<meta property="og:image" content="https://fcisglobal.github.io/sulit-spend-poster.jpg">
+<meta property="og:image" content="https://fcisglobal.github.io/sulit-spend-poster.jpg?v=50">
 <meta property="og:image:width" content="1254">
 <meta property="og:image:height" content="1254">
 <meta property="og:image:alt" content="Sulit Spend poster: Your money. Your goals. Your game plan.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sulit Spend · The Modern Guide to Personal Budgeting">
 <meta name="twitter:description" content="The modern guide to personal budgeting: plan your monthly budget, track your spending, prepare for emergencies and explore long-term growth. Free interactive calculators.">
-<meta name="twitter:image" content="https://fcisglobal.github.io/sulit-spend-poster.jpg">
+<meta name="twitter:image" content="https://fcisglobal.github.io/sulit-spend-poster.jpg?v=50">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3768,7 +3768,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    <div class="formgrid">
     <div class="field"><label for="essentialExpense" data-ar="المصروفات الأساسية الشهرية (<span class='cur'>₱</span>)">Monthly essential expenses (<span class='cur'>₱</span>)</label><input type="number" id="essentialExpense" min="0" value="12500"><div class="ef-tie" id="efTieEss" role="status"></div></div>
     <div class="field"><label for="emergencyMonths" data-ar="التغطية المستهدفة">Target coverage</label>
-     <select id="emergencyMonths"><option value="3" data-ar="3 أشهر">3 months</option><option value="4" data-ar="4 أشهر">4 months</option><option value="5" data-ar="5 أشهر">5 months</option><option value="6" data-ar="6 أشهر">6 months</option><option value="7" data-ar="7 أشهر">7 months</option><option value="8" data-ar="8 أشهر">8 months</option><option value="9" data-ar="9 أشهر">9 months</option><option value="10" data-ar="10 أشهر">10 months</option><option value="11" data-ar="11 شهرًا">11 months</option><option value="12" selected data-ar="12 شهرًا">12 months</option></select>
+     <select id="emergencyMonths"><option value="3" selected data-ar="3 أشهر">3 months — start here</option><option value="4" data-ar="4 أشهر">4 months</option><option value="5" data-ar="5 أشهر">5 months</option><option value="6" data-ar="6 أشهر">6 months</option><option value="7" data-ar="7 أشهر">7 months</option><option value="8" data-ar="8 أشهر">8 months</option><option value="9" data-ar="9 أشهر">9 months</option><option value="10" data-ar="10 أشهر">10 months</option><option value="11" data-ar="11 شهرًا">11 months</option><option value="12" data-ar="12 شهرًا">12 months</option></select>
     </div>
     <div class="field"><label for="currentSavings" id="efOpenLabel" data-ar="🔒 الرصيد الافتتاحي — صندوق الطوارئ في «ما أملكه» قبل أول شهر حركة (ناتج تلقائي — عدّله في «ما أملكه») (<span class='cur'>₱</span>)">🔒 Opening balance — Emergency Fund in Things I Own, before your first movement month (output — edit in Things I Own) (<span class='cur'>₱</span>)</label><input type="number" class="ef-locked" id="currentSavings" min="0" value="0" readonly aria-readonly="true" title="Output — automatic from Things I Own Emergency Fund Value at start; edit it there"><div class="ef-tie" id="efTieSaved" role="status"></div></div>
    </div>
@@ -7011,7 +7011,7 @@ function cxRender(){
    cxKPI(S,{label:'Savings Balance',unit:U,cur:st.end.savings,prev:PSav,fmt:'money'}),
    cxKPI(S,{label:'Total Funds (cash + savings)',unit:U,cur:funds,prev:pFunds,fmt:'money',src:'Source: Bank + Savings at '+({a:'Actual',b:'Budget',f:'Forecast'}[cxState.basis]||'Actual')+' month-end — same amount as Available for Investment (Third Window), information only',link:"showView('investments')",linkLab:'Open Available for Investment →'}),
    cxKPI(S,{label:'Months of Cover',unit:'months of spending',cur:cover,prev:pCover,fmt:'num',mode:'abs',bench:{on:6,watch:3}}),
-   cxKPI(S,{label:'Emergency Fund Balance',unit:U,cur:efBal,prev:pEfBal,fmt:'money',bench:(st.agg.f>0?{on:st.agg.f*12,watch:st.agg.f*3}:null),src:'Source: Things I Own \u2192 Emergency Fund opening + Planner \u201cEmergency fund\u201d flow, '+({a:'Actual',b:'Budget',f:'Forecast'}[cxState.basis]||'Actual')+' to '+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[P.mo-1]+' '+P.y)+' month-end',link:"showView('networth')",linkLab:'Open Net Worth (SALN) \u2192 Things I Own'})]},
+   cxKPI(S,{label:'Emergency Fund Balance',unit:U,cur:efBal,prev:pEfBal,fmt:'money',bench:(st.agg.f>0?{on:st.agg.f*6,watch:st.agg.f*3}:null)/*ef3then6*/,src:'Source: Things I Own \u2192 Emergency Fund opening + Planner \u201cEmergency fund\u201d flow, '+({a:'Actual',b:'Budget',f:'Forecast'}[cxState.basis]||'Actual')+' to '+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[P.mo-1]+' '+P.y)+' month-end',link:"showView('networth')",linkLab:'Open Net Worth (SALN) \u2192 Things I Own'})]},
   {key:'D',title:'Section D · Wealth & Position',cls:'c5',kpis:[
    cxKPI(S,{label:'Net Worth (SALN)',unit:U,cur:worth,prev:pWorth,fmt:'money'}),
    cxKPI(S,{label:'What I Own',unit:U,cur:own,prev:pOwn,fmt:'money'}),
@@ -19091,6 +19091,134 @@ function tick(){try{addLoadButtons();addCashFinder();addMobileHelpers();}catch(e
 document.addEventListener("DOMContentLoaded",function(){setTimeout(tick,700);});
 setInterval(tick,1800);
 window.ssIntegrityTick=tick;
+})();
+</script>
+
+<style id="batchV50_20261226Css">
+/* 1) Responsive tabs everywhere: laptop professional small, mobile big */
+@media(min-width:761px){
+ .ov-tabs{padding:4px;gap:4px;border-radius:12px;border-width:1px}
+ .ov-tabs .ov-tab{flex:1 1 auto;min-height:36px;padding:7px 10px;border-width:1px;
+  border-radius:9px;font-size:.9rem;font-weight:800;white-space:nowrap}
+ .pf-tabs button{min-height:36px;padding:7px 12px;font-size:.9rem}
+}
+@media(max-width:760px){
+ .ov-tabs .ov-tab{flex:1 1 42%;min-height:52px;padding:11px 10px;font-size:1.02rem;white-space:normal}
+}
+/* 2) Goals white box, black fonts in dark view */
+html[data-theme=dark] .fw-goal,html[data-theme=dark] .goal-ideas,
+html[data-theme=dark] .goals-progress,html[data-theme=dark] .fw-goal-l,
+html[data-theme=dark] .fw-goal-q{background:#ffffff!important;color:#111111!important;
+ border:1.5px solid #d7e0ec!important}
+html[data-theme=dark] .fw-goal *,html[data-theme=dark] .goal-ideas *,
+html[data-theme=dark] .goals-progress *{color:#111111!important}
+html[data-theme=dark] .fw-goal input,html[data-theme=dark] .goal-ideas input{
+ background:#fffbe6!important;color:#111111!important}
+/* 3) Mobile Quarter overlap: sticky label opaque, no text spill */
+@media(max-width:760px){
+ table.sy-wide td,table.sy-wide th,.pf-grid td,.pf-grid th{
+  overflow:hidden;text-overflow:ellipsis}
+ table.sy-wide td:first-child,table.sy-wide th:first-child{
+  position:sticky;inset-inline-start:0;z-index:6;white-space:normal;
+  overflow-wrap:anywhere;background:#ffffff!important;color:#10264b!important}
+ html[data-theme=dark] table.sy-wide td:first-child,
+ html[data-theme=dark] table.sy-wide th:first-child{
+  background:#ffffff!important;color:#10264b!important}
+}
+/* 5/6 panels */
+.ss-v50-panel{border:2px solid #c9a227;border-radius:16px;padding:16px;margin:16px 0;
+ background:#fdf6e0;color:#0d1f3c}
+.ss-v50-panel h3{margin:0 0 8px;font-size:1.05rem}
+.ss-v50-big{font-size:1.6rem;font-weight:900;line-height:1.25;margin:8px 0}
+.ss-v50-src{font-size:.95rem;line-height:1.55}
+.ss-v50-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ss-v50-toggle button{min-height:48px;padding:10px 16px;border-radius:12px;cursor:pointer;
+ border:2px solid #0d1f3c;background:#ffffff;color:#0d1f3c;font:inherit;font-weight:900}
+.ss-v50-toggle button[aria-pressed=true]{background:#0d1f3c;color:#f6cf7d}
+html[data-theme=dark] .ss-v50-panel{background:#ffffff!important;color:#111111!important}
+html[data-theme=dark] .ss-v50-panel *{color:#111111!important}
+html[data-theme=dark] .ss-v50-toggle button[aria-pressed=true]{color:#f6cf7d!important}
+</style>
+<script id="batchV50_20261226Js">
+(function(){
+"use strict";
+var ar=function(){return typeof lang!=="undefined"&&lang==="ar";};
+var fmt=function(n){try{return ssOutFmt(Number(n)||0)}catch(e){return String(Math.round(n||0))}};
+function cashBalance(){
+  try{
+    var mode=(typeof pfMode!=="undefined"&&pfMode)||"b";
+    var S=(typeof bafSeries==="function")?bafSeries(mode==="f"?"f":mode):null;
+    var m=(typeof pfMonth==="number")?pfMonth:3;
+    var e=S&&S[m-1];
+    if(e)return (+e.end||0)+(+e.send||0);
+  }catch(e){}
+  return 0;
+}
+function capitalNet(){
+  try{ if(typeof simCapital==="function")return +simCapital().net||0; }catch(e){}
+  return 0;
+}
+function canadaPanel(){
+  var host=document.getElementById("investments");
+  if(!host||document.getElementById("ssCanadaAvail"))return;
+  var d=document.createElement("div");d.className="ss-v50-panel";d.id="ssCanadaAvail";
+  host.appendChild(d);paintCanada();
+}
+function paintCanada(){
+  var d=document.getElementById("ssCanadaAvail");if(!d)return;
+  var canada=localStorage.getItem("ss-avail-region")==="ca";
+  var cash=cashBalance(),cap=capitalNet();
+  var total=canada?cash:cash+cap;
+  var cur=(typeof currency!=="undefined")?currency:"";
+  d.innerHTML="<h3>"+(ar()?"المتاح للاستثمار — حسب بلدك":"Available for Investment — by your country")+"</h3>"
+   +'<div class="ss-v50-toggle" role="group" aria-label="Region">'
+   +'<button type="button" id="ssRegCa" aria-pressed="'+canada+'">'+(ar()?"أنا في كندا":"I am in Canada")+"</button>"
+   +'<button type="button" id="ssRegOut" aria-pressed="'+(!canada)+'">'+(ar()?"خارج كندا / لا FHSA-TFSA":"Outside Canada / no FHSA-TFSA")+"</button></div>"
+   +'<div class="ss-v50-big">'+fmt(total)+" "+cur+"</div>"
+   +'<p class="ss-v50-src">'
+   +(canada
+     ?(ar()?"كندا: المتاح = <b>رصيد النقد فقط</b> ("+fmt(cash)+"). مساهمات FHSA وTFSA وRRSP مستثمرة أصلًا عادة في صناديق مشتركة — لا تُضاف مرة أخرى."
+           :"Canada: Available = <b>Cash balance only</b> ("+fmt(cash)+"). FHSA, TFSA and RRSP contributions are usually already invested through mutual funds — never added again.")
+     :(ar()?"خارج كندا: المتاح = <b>رصيد النقد "+fmt(cash)+" + صافي رأس المال المستثمر "+fmt(cap)+" = "+fmt(total)+"</b>. في الفلبين أيضًا: استثمر المساهمات المنتظمة في صناديق مشتركة بنفس الانضباط."
+           :"Outside Canada: Available = <b>Cash balance "+fmt(cash)+" + Net Capital Invested "+fmt(cap)+" = "+fmt(total)+"</b>. In the Philippines too: put regular contributions into mutual funds with the same discipline."))
+   +"<br>"+(ar()?"المصدر: النقد = البنك + الادخار نهاية الشهر؛ صافي رأس المال = مدخرات التقاعد + حساب خطة الادخار − القروض المقابلة. معلومة فقط."
+               :"Source: Cash = Bank + Savings at month end; Net Capital Invested = Retirement Savings + Savings Plan Account − corresponding Loans I Owe. Information only.")
+   +"</p>";
+  var a=document.getElementById("ssRegCa"),b=document.getElementById("ssRegOut");
+  if(a)a.onclick=function(){localStorage.setItem("ss-avail-region","ca");paintCanada();};
+  if(b)b.onclick=function(){localStorage.setItem("ss-avail-region","out");paintCanada();};
+}
+window.ssPaintCanadaAvail=paintCanada;
+function efSource(){
+  var tool=document.getElementById("emergencyTool");if(!tool)return;
+  var essEl=document.getElementById("essentialExpense"),
+      moEl=document.getElementById("emergencyMonths");
+  if(!essEl||!moEl)return;
+  var ess=+essEl.value||0,mo=+moEl.value||3;
+  var fx=ess,hm=0;
+  try{
+    var r=((PF.data[pfYear]||{})[pfMonth]||{}),bb=r.b;
+    if(bb){hm=Math.round(((typeof pfCalc==="function"?pfCalc(bb).fh:0)||0)*100)/100;fx=Math.round((ess-hm)*100)/100;}
+  }catch(e){}
+  var d=document.getElementById("ssEfSource");
+  if(!d){d=document.createElement("div");d.className="ss-v50-panel";d.id="ssEfSource";
+    var link=document.getElementById("efLink");
+    if(link)link.insertAdjacentElement("afterend",d);else tool.appendChild(d);}
+  var html="<h3>"+(ar()?"كيف وصلنا إلى الهدف؟":"How the target is arrived at")+"</h3>"
+   +'<p class="ss-v50-src">'+(ar()
+     ?"المصروفات الثابتة <b>"+fmt(fx)+"</b> + دعم الأسرة داخل الثابتة <b>"+fmt(hm)+"</b> = المصروفات الأساسية <b>"+fmt(ess)+"</b> شهريًا (من مخطط الميزانية)."
+     :"Fixed expenses <b>"+fmt(fx)+"</b> + Back home inside Fixed <b>"+fmt(hm)+"</b> = essential expenses <b>"+fmt(ess)+"</b> per month (from your Budget planner).")
+   +'</p><div class="ss-v50-big">'+fmt(ess)+" × "+mo+" "+(ar()?"أشهر":"months")+" = "+fmt(ess*mo)+"</div>"
+   +'<p class="ss-v50-src">'+(ar()
+     ?"ابدأ بـ<b>3 أشهر</b> ("+fmt(ess*3)+")، ثم ارفع الهدف إلى <b>6 أشهر</b> ("+fmt(ess*6)+")."
+     :"Start with <b>3 months</b> ("+fmt(ess*3)+"), then raise the target to <b>6 months</b> ("+fmt(ess*6)+").")
+   +"</p>";
+  if(d.innerHTML!==html)d.innerHTML=html;
+}
+function tick(){try{canadaPanel();paintCanada();efSource();}catch(e){}}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(tick,700);});
+setInterval(tick,1800);
+window.ssV50Tick=tick;
 })();
 </script>
 </body>
