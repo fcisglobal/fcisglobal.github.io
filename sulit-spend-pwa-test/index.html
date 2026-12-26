@@ -19221,5 +19221,132 @@ setInterval(tick,1800);
 window.ssV50Tick=tick;
 })();
 </script>
+
+<style id="batchV51_20261226Css">
+/* ===== SULIT 5 cards ===== */
+.ss5{border:2px solid #c9a227;border-radius:18px;padding:16px;margin:16px 0;
+ background:linear-gradient(160deg,#fdf6e0,#ffffff 55%);color:#0d1f3c}
+.ss5 h3{margin:0;font-size:1.25rem;letter-spacing:.02em}
+.ss5-sub{margin:4px 0 12px;font-size:.95rem;line-height:1.5}
+.ss5-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:1100px){.ss5-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.ss5-grid{grid-template-columns:1fr 1fr}}
+.ss5-card{background:#ffffff;border:1.5px solid #d7e0ec;border-top:5px solid #15976f;
+ border-radius:14px;padding:12px;min-width:0}
+.ss5-card:nth-child(2){border-top-color:#2878e5}.ss5-card:nth-child(3){border-top-color:#c9a227}
+.ss5-card:nth-child(4){border-top-color:#c0392b}.ss5-card:nth-child(5){border-top-color:#0e6b5e}
+.ss5-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+ border-radius:50%;background:#0d1f3c;color:#f6cf7d;font-weight:900;font-size:1rem}
+.ss5-card h4{margin:8px 0 4px;font-size:1rem;line-height:1.3}
+.ss5-big{font-size:1.15rem;font-weight:900;line-height:1.3;margin:4px 0}
+.ss5-ins{font-size:.9rem;line-height:1.5;margin:0}
+.ss5-src{font-size:.85rem;line-height:1.5;margin:12px 0 0}
+html[data-theme=dark] .ss5{background:#ffffff!important;color:#111111!important}
+html[data-theme=dark] .ss5 *{color:#111111!important}
+html[data-theme=dark] .ss5-num{background:#0d1f3c!important;color:#f6cf7d!important}
+/* ===== Planner lines: professional CFO ===== */
+.pf-grid,table.sy-wide{border-collapse:collapse!important;border-spacing:0!important}
+.pf-grid th,.pf-grid td,table.sy-wide th,table.sy-wide td{
+ border:0!important;border-bottom:1px solid #e3eaf3!important;
+ font-variant-numeric:tabular-nums;box-shadow:none!important}
+.pf-grid thead th,table.sy-wide thead th{
+ background:#10264b!important;color:#f6cf7d!important;font-weight:900;
+ border-bottom:2px solid #c9a227!important}
+.pf-grid tbody td,table.sy-wide tbody td{background:#ffffff!important;color:#10264b!important}
+.pf-grid tbody tr:nth-child(even) td,table.sy-wide tbody tr:nth-child(even) td{
+ background:#f7fafd!important}
+.pf-grid td:first-child,table.sy-wide td:first-child{
+ background:#ffffff!important;color:#10264b!important;font-weight:800;
+ border-inline-end:1px solid #d7e0ec!important}
+.pf-grid tr[class*=tot] td,table.sy-wide tr[class*=tot] td,
+.pf-grid tr[class*=sum] td,table.sy-wide tr[class*=sum] td{
+ border-top:2px solid #10264b!important;border-bottom:3px double #10264b!important;
+ font-weight:900;background:#eef4fb!important}
+html[data-theme=dark] .pf-grid tbody td,html[data-theme=dark] table.sy-wide tbody td,
+html[data-theme=dark] .pf-grid td:first-child,html[data-theme=dark] table.sy-wide td:first-child{
+ background:#ffffff!important;color:#10264b!important}
+html[data-theme=dark] .pf-grid tbody tr:nth-child(even) td,
+html[data-theme=dark] table.sy-wide tbody tr:nth-child(even) td{background:#f7fafd!important}
+</style>
+<script id="batchV51_20261226Js">
+(function(){
+"use strict";
+var ar=function(){return typeof lang!=="undefined"&&lang==="ar";};
+var fmt=function(n){try{return ssOutFmt(Number(n)||0)}catch(e){return String(Math.round(n||0))}};
+var pct=function(n){return (Math.round((Number(n)||0)*10)/10).toFixed(1)+"%";};
+function calc(){
+  try{
+    var r=((PF.data[pfYear]||{})[pfMonth]||{});
+    var mode=(typeof pfMode!=="undefined"&&pfMode)||"b";
+    return pfCalc(r[mode]||r.b||{});
+  }catch(e){return {inc:0,save:0,net:0,f:0};}
+}
+function efSaved(){
+  try{
+    var it=(PF.own||[]).filter(function(x){
+      return String(x.name||"").toLowerCase().indexOf("emergency")>=0;})[0];
+    if(it)return +(it.vals&&it.vals[pfMonth-1])||+it.val||0;
+  }catch(e){}
+  return 0;
+}
+function loansTotal(){
+  try{
+    return (PF.owe||[]).reduce(function(s,x){
+      var v=(x.bals&&x.bals[pfMonth-1]!=null)?x.bals[pfMonth-1]
+        :((x.vals&&x.vals[pfMonth-1]!=null)?x.vals[pfMonth-1]:(x.bal||x.val||0));
+      return s+(+v||0);},0);
+  }catch(e){return 0;}
+}
+function paint(){
+  var host=document.getElementById("overview");
+  if(!host)return;
+  var d=document.getElementById("ssSulit5");
+  if(!d){d=document.createElement("section");d.className="ss5";d.id="ssSulit5";
+    d.setAttribute("aria-label","Sulit 5");
+    var tabs=host.querySelector(".ov-tabs");
+    if(tabs)tabs.insertAdjacentElement("afterend",d);else host.prepend(d);}
+  var c=calc(),cur=(typeof currency!=="undefined")?currency:"";
+  var pyf=c.inc>0?c.save/c.inc*100:0;
+  var ess=c.f>0?c.f:0, saved=efSaved();
+  var months=ess>0?saved/ess:0;
+  var loans=loansTotal();
+  var cards=ar()?[
+    ["ادفع لنفسك أولًا",fmt(c.save)+" "+cur,"هذا "+pct(pyf)+" من دخلك هذا الشهر — يُحجز قبل أي مصروف شخصي. التدفق النقدي أولًا."],
+    ["الحماية: صحة وحياة","قبل الاستثمار","تأمين صحي وتأمين حياة يحميان الأسرة قبل نمو المال. راجع تغطيتك كل سنة."],
+    ["الطوارئ + تأجيل الإشباع",fmt(saved)+" "+cur,"يكفي "+(Math.round(months*10)/10)+" شهر. ابدأ بـ3 أشهر ثم 6 — تأجيل الشراء يبنيه أسرع."],
+    ["سدّد الدين المكلف",fmt(loans)+" "+cur,"إجمالي ما عليك الآن. ادفع الأعلى فائدة أولًا، ثم الأكبر قسطًا."],
+    ["استثمر الفائض",fmt(Math.max(0,c.net))+" "+cur,"الفائض بعد الادخار والمصروفات. استثمره شهريًا بانتظام — آخر خطوة، لا أولها."]
+  ]:[
+    ["Pay yourself first",fmt(c.save)+" "+cur,"That is "+pct(pyf)+" of this month's income — set aside before any personal spending. Cash flow first."],
+    ["Protection: health + life","Before investing","Health and life insurance protect the family before money grows. Review your cover every year."],
+    ["Emergency + delayed gratification",fmt(saved)+" "+cur,"Covers "+(Math.round(months*10)/10)+" months. Start with 3 months, then 6 — delaying a purchase builds it faster."],
+    ["Kill costly debt",fmt(loans)+" "+cur,"Total you owe now. Pay the highest interest first, then the biggest monthly payment."],
+    ["Invest the surplus",fmt(Math.max(0,c.net))+" "+cur,"Surplus after savings and expenses. Invest it monthly with discipline — the last step, not the first."]
+  ];
+  var html="<h3>"+(ar()?"SULIT 5 — خمس طرق بسيطة لتنمية مالك":"SULIT 5 — 5 simple approaches to grow your money")+"</h3>"
+   +'<p class="ss5-sub">'+(ar()
+     ?"نفس تسلسل الأساس المالي الصلب: التدفق النقدي ← الحماية ← الطوارئ ← الدين ← الاستثمار."
+     :"Same sequence as a solid financial foundation: Cash flow → Protection → Emergency → Debt → Invest.")
+   +'</p><div class="ss5-grid">'
+   +cards.map(function(k,i){
+      return '<article class="ss5-card"><span class="ss5-num">'+(i+1)+'</span>'
+       +"<h4>"+k[0]+'</h4><div class="ss5-big">'+k[1]+'</div>'
+       +'<p class="ss5-ins">'+k[2]+"</p></article>";}).join("")
+   +'</div><p class="ss5-src">'+(ar()
+     ?"المصدر: مخطط الميزانية وأشياء أملكها وقروض عليّ — تتغير الأرقام مع الشهر والأساس والوحدة. تعليم فقط."
+     :"Source: Budget planner, Things I Own and Loans I Owe — figures move with month, basis and unit. Education only.")
+   +"</p>";
+  if(d.innerHTML!==html)d.innerHTML=html;
+  /* complete word: First half, never H1 code in planner headers */
+  document.querySelectorAll(".pf-grid th,table.sy-wide th").forEach(function(th){
+    if(/^\s*🔒?\s*H1\s*$/.test(th.textContent))
+      th.textContent=th.textContent.replace("H1",ar()?"النصف الأول":"First half");
+  });
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(paint,700);});
+setInterval(function(){try{paint();}catch(e){}},1800);
+window.ssV51Tick=paint;
+})();
+</script>
 </body>
 </html>
