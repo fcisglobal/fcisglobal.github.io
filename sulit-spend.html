@@ -17098,9 +17098,11 @@ function toQuarter(t){
          }else if(i<info.row){
            content='';
          }else{
+           var ticks=g.cols.every(function(c){return cells[c]&&cells[c].innerText.trim()==='\u2713'});
            var vals=g.cols.map(function(c){return cells[c]?num(cells[c].innerText):null});
            var present=vals.filter(function(v){return v!==null});
-           if(!present.length||((kind==='first'||kind==='last')&&(kind==='first'?vals[0]:vals[vals.length-1])===null))content='–';
+           if(ticks)content='\u2713';
+           else if(!present.length||((kind==='first'||kind==='last')&&(kind==='first'?vals[0]:vals[vals.length-1])===null))content='–';
            else{
              var pct=g.cols.some(function(c){return cells[c]&&cells[c].innerText.indexOf('%')>=0});
              var v;
@@ -19684,6 +19686,27 @@ table.fs-sched td,table.fs-sched th{font-variant-numeric:tabular-nums}
  table.ow-list tbody td:nth-child(1):not(#kX){white-space:normal!important;min-width:150px}
  table.ow-list tbody td:nth-child(2):not(#kX):not(#kY):not(#kZ),table.ow-list thead th:nth-child(2):not(#kX){min-width:132px!important;width:132px!important}
  table.ow-list tbody td:nth-child(3):not(#kX),table.ow-list thead th:nth-child(3):not(#kX){min-width:112px!important;width:112px!important}
+}
+</style>
+<style id="ss-quarter-fit">
+/* Phone · Quarter slicer: Things I Own + Loans I Owe fit one screen (no sideways scroll).
+   Hidden in Quarter view only: Start (same date on every row) and Note; loan detail line. Month view is unchanged. */
+@media(max-width:700px){
+ html table.cm-table.ow-fit.sy-wide[data-syq]:not(#qA):not(#qB){width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] col:not(#qA):not(#qB){width:auto!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] th:not(#qA):not(#qB),html table.cm-table.ow-fit.sy-wide[data-syq] td:not(#qA):not(#qB){width:auto!important;min-width:0!important;max-width:none!important;padding:6px 4px!important;font-size:11px!important;line-height:1.25!important;position:static!important;box-shadow:none!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(1):not(#qA):not(#qB){width:23%!important;white-space:normal!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(2):not(#qA):not(#qB){width:22%!important;white-space:normal!important;font-size:10px!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;padding-inline:3px!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(3):not(#qA):not(#qB){width:19%!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(n+5):not(#qA):not(#qB){width:18%!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(4):not(#qA):not(#qB),
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(7):not(#qA):not(#qB){display:none!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] td.n:not(#qA),html table.cm-table.ow-fit.sy-wide[data-syq] td:nth-child(n+3):not(#qA){white-space:nowrap!important;overflow:visible;padding-inline:2px!important;font-size:10.5px!important;letter-spacing:-.1px;text-align:right!important;font-variant-numeric:tabular-nums}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr:first-child>th:not(#qA):not(#qB){white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:bottom;font-size:10.5px!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] .ow-sub{display:none!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] .cm-tag:not(#qA){font-size:9px!important;line-height:1.15!important;padding:1px 4px!important;margin:2px 0 0!important;display:inline-block;white-space:normal!important;max-width:100%;box-sizing:border-box}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tr>:nth-child(1):not(#qA):not(#qB):not(#qC){overflow-wrap:break-word!important}
+ html table.cm-table.ow-fit.sy-wide[data-syq] tbody tr>:first-child:not(#qA):not(#qB):not(#qC){position:static!important}
 }
 </style>
 </body>
