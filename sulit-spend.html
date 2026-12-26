@@ -19723,5 +19723,45 @@ table.fs-sched td,table.fs-sched th{font-variant-numeric:tabular-nums}
  html[data-theme=light] .sy-qbar button.on:not(#tA):not(#tB){background:#ffffff!important;color:#10264b!important;box-shadow:0 1px 4px rgba(16,38,75,.18)}
 }
 </style>
+<style id="ss-qbar-state">
+/* Months / Quarter switch — the white "selected" state follows what the table ACTUALLY shows
+   (table[data-syq] = Quarter), not the last tap. Gestalt: one enclosed control (common region);
+   white = the view on screen, same as the white table below it (similarity / figure-ground). */
+@media(max-width:700px){
+ .sy-qbar button:not(#sA):not(#sB):not(#sC){background:transparent!important;color:#dbe6f2!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+ html[data-theme=light] .sy-qbar button:not(#sA):not(#sB):not(#sC){color:#5b6d85!important}
+ .sy-qbar:has(+ .sy-tscroll table[data-syq]) button:nth-of-type(2):not(#sA):not(#sB):not(#sC),
+ .sy-qbar:not(:has(+ .sy-tscroll table[data-syq])) button:nth-of-type(1):not(#sA):not(#sB):not(#sC),
+ .sy-qbar button[aria-pressed="true"]:not(#sA):not(#sB):not(#sC){background:#ffffff!important;color:#10264b!important;box-shadow:0 1px 4px rgba(0,0,0,.28)!important}
+ .sy-qbar:has(+ .sy-tscroll table[data-syq]) button:nth-of-type(1)[aria-pressed="true"]:not(#sA):not(#sB):not(#sC){background:transparent!important;color:#dbe6f2!important;box-shadow:none!important}
+ .sy-qbar .gs-qi{width:18px;height:18px;flex:none;display:block}
+}
+</style>
+<script id="ss-qbar-state-js">
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+/* Months = 12 small cells (3×4); Quarter = 4 blocks (2×2). Same visual language, different grouping (Gestalt: proximity). */
+function icon(kind){
+  var s='<svg class="gs-qi" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">';
+  if(kind==="m"){for(var r=0;r<3;r++)for(var c=0;c<4;c++)s+='<rect x="'+(1+c*4.2)+'" y="'+(2.5+r*4.6)+'" width="3.2" height="3.4" rx=".8"/>';}
+  else{for(var r2=0;r2<2;r2++)for(var c2=0;c2<2;c2++)s+='<rect x="'+(1.5+c2*8)+'" y="'+(1.5+r2*8)+'" width="7" height="7" rx="1.6"/>';}
+  return s+'</svg>';
+}
+function sync(){
+  document.querySelectorAll(".sy-qbar").forEach(function(bar){
+    var bs=bar.querySelectorAll("button");if(bs.length<2)return;
+    if(!bs[0].querySelector(".gs-qi")){bs[0].insertAdjacentHTML("afterbegin",icon("m"));bs[1].insertAdjacentHTML("afterbegin",icon("q"));}
+    var nx=bar.nextElementSibling,t=nx&&nx.querySelector("table"),q=!!(t&&t.hasAttribute("data-syq"));
+    bs[0].setAttribute("aria-pressed",q?"false":"true");bs[1].setAttribute("aria-pressed",q?"true":"false");
+    bs[0].classList.toggle("on",!q);bs[1].classList.toggle("on",q);
+  });
+}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".sy-qbar"))setTimeout(sync,30),setTimeout(sync,400);},true);
+new MutationObserver(function(m){for(var i=0;i<m.length;i++){var r=m[i];if(r.type==="attributes"||(r.target&&r.target.closest&&r.target.closest(".sy-qbar,.sy-tscroll"))){clearTimeout(window.__qbt);window.__qbt=setTimeout(sync,60);return;}}})
+ .observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["data-syq"],childList:true});
+setInterval(sync,1500);setTimeout(sync,500);
+})();
+</script>
 </body>
 </html>
