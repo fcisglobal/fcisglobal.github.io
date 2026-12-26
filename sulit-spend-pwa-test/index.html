@@ -18606,5 +18606,18 @@ table.kai-ws-table.ss-two-col td:last-child,table.kai-ws-table:not(:has(td:nth-c
  document.addEventListener('DOMContentLoaded',function(){mark();setTimeout(mark,800);setTimeout(mark,2000);});
  setInterval(mark,2500);window.ssPhoneBugsMark=mark;})();
 </script>
+
+<style id="sidebarThemePhone20261226Css">
+/* Sidebar Preferences/theme reachable on phone 2026-12-26:
+   100vh hid the footer under iPhone browser chrome; use visible viewport. */
+.sidebar{height:100vh;height:100dvh;max-height:100dvh}
+.sb-brand{flex:0 0 auto}
+.sb-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sb-foot{flex:0 0 auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(max-width:960px){
+ .sidebar{height:100dvh;max-height:100dvh}
+ .sb-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+</style>
 </body>
 </html>
