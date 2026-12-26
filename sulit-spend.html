@@ -19709,5 +19709,19 @@ table.fs-sched td,table.fs-sched th{font-variant-numeric:tabular-nums}
  html table.cm-table.ow-fit.sy-wide[data-syq] tbody tr>:first-child:not(#qA):not(#qB):not(#qC){position:static!important}
 }
 </style>
+
+<style id="ss-qbar-touch">
+/* Months / Quarter toggle on phones: 44px touch targets (Apple HIG minimum), full-width segmented control,
+   no double-tap-zoom delay. Applies to every table that has the toggle, incl. Things I Own and Loans I Owe. */
+@media(max-width:700px){
+ .sy-qbar:not(#tA){display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:10px 0 10px!important;max-width:340px;padding:3px;border-radius:14px;background:#0b1830;border:1px solid #3a4c63;position:relative;z-index:5}
+ .sy-qbar button:not(#tA){min-height:44px;font-size:15px!important;font-weight:700!important;border:0!important;border-radius:11px!important;padding:0 10px!important;background:transparent!important;color:#dbe6f2!important;touch-action:manipulation;-webkit-tap-highlight-color:rgba(201,162,39,.25);cursor:pointer;user-select:none;-webkit-user-select:none}
+ .sy-qbar button.on:not(#tA):not(#tB){background:#ffffff!important;color:#10264b!important;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+ .sy-qbar button:active:not(#tA){transform:scale(.98)}
+ html[data-theme=light] .sy-qbar:not(#tA){background:#dbe3ee;border-color:#c3cedb}
+ html[data-theme=light] .sy-qbar button:not(.on):not(#tA){color:#5b6d85!important}
+ html[data-theme=light] .sy-qbar button.on:not(#tA):not(#tB){background:#ffffff!important;color:#10264b!important;box-shadow:0 1px 4px rgba(16,38,75,.18)}
+}
+</style>
 </body>
 </html>
