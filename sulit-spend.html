@@ -31,7 +31,8 @@
 /* Apply saved theme/language before paint to avoid a flash */
 (function(){
  var p={};try{p=JSON.parse(localStorage.getItem("fcis-smart-spend-prefs")||"{}")}catch(e){}
- var dark=p.theme?p.theme==="dark":(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+ /* Default: light mode + English. Only a theme the user picked (saved) changes it; the phone's system Dark Mode no longer does. */
+ var dark=p.theme==="dark";
  document.documentElement.dataset.theme=dark?"dark":"light";
  if(p.lang==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl";}
 })();
@@ -4414,7 +4415,7 @@ html[data-theme="dark"] #pfGrid tr.calc td.sel,html[data-theme="dark"] #pfGrid t
 <style id="cmRoCss">#pfGrid input.cm-ro{background:#FFD966!important;color:#3d2e00!important;cursor:not-allowed}html[data-theme="dark"] #pfGrid input.cm-ro{background:#6b5a1a!important;color:#fff3c4!important}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #pfGrid input.cm-ro{background:#6b5a1a!important;color:#fff3c4!important}}.cm-edit{min-width:980px}.cm-edit input,.cm-edit select{width:100%;min-width:70px;font:inherit;padding:2px 4px;box-sizing:border-box}.cm-edit input.n{text-align:right;min-width:90px}
 .cm-edit input.cm-amt{background:#fff7cc;border:1.5px solid #d8b93a;border-radius:6px;cursor:text;min-height:26px;font-weight:700}.cm-edit input.cm-amt:focus{outline:2px solid #b98a00;outline-offset:1px;background:#fffbe6}[data-theme=dark] .cm-edit input.cm-amt{background:#3a3014;color:inherit}.cm-edit td.cm-st{white-space:nowrap;min-width:170px}.cm-edit input[data-k="name"]{min-width:190px}.cm-edit td.cm-st select{width:auto;min-width:0;display:inline-block}.cm-tag{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:8px;background:#FFD966;color:#3d2e00;font-size:0.8125em}</style><style id="chapFitCss">@media (min-width:700px){.chapter-nav{flex-wrap:nowrap!important;overflow-x:visible!important;gap:4px!important;padding-left:0!important;padding-right:0!important}.chapter-nav a{flex:1 1 0!important;min-width:0!important;white-space:normal!important;justify-content:center;text-align:center;padding:6px 5px!important;font-size:clamp(0.7025rem,.95vw,0.8625rem)!important;line-height:1.15;gap:5px!important;overflow-wrap:anywhere}}@media (min-width:700px) and (max-width:1100px){.chapter-nav a svg.ic{display:none}}</style>
 <style id="fwTrendCss">.fw-trend{margin-top:4px}.fw-trend-h{font-size:0.8825rem;font-weight:700;color:var(--heading);margin:2px 0 4px}</style>
-<style id="fsSlCss">.fs-sl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.fs-sl button{border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;border-radius:999px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer}.fs-sl button.on{background:#0D1F3C;border-color:#0D1F3C;color:#fff}.fs-badge{font-size:0.8425rem;font-weight:800;letter-spacing:.03em;padding:5px 10px;border-radius:6px}.fs-b-b{background:rgba(13,31,60,.1);color:#24456f}.fs-b-a{background:rgba(21,151,111,.14);color:#0f7a59}.fs-b-f{background:rgba(241,183,76,.2);color:#8a5a00}.fs-sl-note{font-size:0.8825rem;opacity:.8}@media (prefers-color-scheme:dark){.fs-b-b{color:#9fc0ea}.fs-b-a{color:#5fd3a8}.fs-b-f{color:#f1c36c}.fs-sl button.on{background:#e8eefb;color:#0D1F3C;border-color:#e8eefb}}</style>
+<style id="fsSlCss">.fs-sl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.fs-sl button{border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;border-radius:999px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer}.fs-sl button.on{background:#0D1F3C;border-color:#0D1F3C;color:#fff}.fs-badge{font-size:0.8425rem;font-weight:800;letter-spacing:.03em;padding:5px 10px;border-radius:6px}.fs-b-b{background:rgba(13,31,60,.1);color:#24456f}.fs-b-a{background:rgba(21,151,111,.14);color:#0f7a59}.fs-b-f{background:rgba(241,183,76,.2);color:#8a5a00}.fs-sl-note{font-size:0.8825rem;opacity:.8}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .fs-b-b{color:#9fc0ea}html:not([data-theme=light]) .fs-b-a{color:#5fd3a8}html:not([data-theme=light]) .fs-b-f{color:#f1c36c}html:not([data-theme=light]) .fs-sl button.on{background:#e8eefb;color:#0D1F3C;border-color:#e8eefb}}</style>
 <style id="bafItCss">.baf-grid .baf-it{padding-left:14px;display:inline-block;font-weight:400}.mf-tog{cursor:pointer;background:none;border:0;font:inherit;color:inherit;padding:0;text-align:start}.mf-pill{display:inline-block;min-width:18px;text-align:center;border-radius:999px;background:rgba(127,127,127,.18);font-size:11px;padding:0 5px;margin-inline-start:6px;font-weight:600}.mf-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.mf-bar button{cursor:pointer;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font:inherit;font-weight:600}</style>
 <style id="bafHowCss">.baf-how-h{font-size:1.0625rem;margin:22px 0 4px;color:var(--heading)}</style>
 <style id="pfGridFitCss">
@@ -16984,10 +16985,7 @@ table.sy-wide input,table.sy-wide select{width:100%!important;min-width:0!import
 .sy-qbar button{border:1px solid #b9c4d4;background:#fff;color:#22314a;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
 .sy-qbar button.on{background:#16283f;color:#fff;border-color:#16283f}
 }
-@media(max-width:700px) and (prefers-color-scheme:dark){
-table.sy-wide td:first-child{background:#1b2735}
-.sy-qbar button{background:#1b2735;color:#dbe6f2;border-color:#3a4c63}
-.sy-qbar button.on{background:#c9a227;color:#16283f;border-color:#c9a227}
+@media(max-width:700px) and (prefers-color-scheme:dark){html:not([data-theme=light]) table.sy-wide td:first-child{background:#1b2735}html:not([data-theme=light]) .sy-qbar button{background:#1b2735;color:#dbe6f2;border-color:#3a4c63}html:not([data-theme=light]) .sy-qbar button.on{background:#c9a227;color:#16283f;border-color:#c9a227}
 }
 </style>
 <script id="phoneTableScrollJs">
