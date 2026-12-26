@@ -1905,7 +1905,7 @@ html[lang=ar] .hero-quote{font-style:normal}
 .sm-arrow{text-align:center;font-size:25px;color:#A86A00;font-weight:900;padding:6px 0}
 .sm-engine{background:linear-gradient(135deg,#F7E7BC,#F1B74C);color:#3A3315;border-radius:14px;padding:20px 22px}
 .sm-engine .sm-tag{color:#A86A00}
-.sm-engine p{margin:0;line-height:1.65;color:#3A3315}
+.sm-engine p{margin:0;line-height:1.65;color:#3A3315}.sm-engine h3{color:#0D1F3C!important}.sm-engine p{color:#3A3315!important}.sm-engine .sm-tag{color:#5C3A00!important}
 .sm-windows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .sm-win{border:1px solid #DDE5EC;border-top:5px solid #15976F;border-radius:12px;padding:18px;background:#fff}
 .sm-win h3{margin:0 0 6px;font-size:17.5px;color:#0D1F3C}
@@ -3012,7 +3012,7 @@ table td.sel,table td.cur{background:rgba(224,178,58,.16)!important}
  <section class="sheet hero">
   <svg class="ic hero-art" data-i="wallet"></svg>
   <div class="eyebrow" data-ar="القسم التعليمي 01">Learning Section 01</div>
-  <h1 data-ar="الإنفاق <span>الذكي.</span>">Smart <span>Spend.</span></h1>
+  <h1 data-ar="الإنفاق <span>الذكي.</span>">Sulit <span>Spend.</span></h1>
   <h2 data-ar="الدليل العصري لإعداد الميزانية الشخصية">The Modern Guide to Personal Budgeting</h2>
   <p class="lead" data-ar="أموالك. أهدافك. خطتك.">Your money. Your goals. Your game plan.</p>
   <p data-ar="لست بحاجة إلى أن تكون خبيرًا ماليًا لتكون ذكيًا مع المال. ابدأ بخطة بسيطة، وافهم إنفاقك، واجعل مالك يعمل لما يهمك.">You don’t need to be a finance expert to be smart with money. Start with a simple plan, understand your spending, and make your money work toward what matters.</p>
@@ -3350,11 +3350,10 @@ function render(){
  var own=_nwEnd.bank+_nwEnd.savings+_nwEnd.things, owe=_nwEnd.loans, worth=own-owe;
  $('msOwn').textContent=fmt(own);$('msOwe').textContent=fmt(owe);$('msWorth').textContent=fmt(worth);
  $('msOwnDetail').textContent=(_nwAr?'النقد ':'Cash ')+fmt(_nwEnd.bank)+' · '+(_nwAr?'الادخار ':'Savings ')+fmt(_nwEnd.savings)+' · '+(_nwAr?'ما أملكه ':'Things ')+fmt(_nwEnd.things)+' — '+(_nwAr?'ناقص القروض ':'minus loans ')+fmt(owe)+'.';
- var funds=st.end.bank+st.end.savings, free=funds+(st.savOut||0)-(st.savInv||0);
-
- var avail=free;
+ var funds=st.end.bank+st.end.savings, free=funds, avail=free, _avSrc='';
+ try{ if(typeof bafSeries==='function'&&typeof pfMode!=='undefined'&&typeof pfMonth!=='undefined'){var _bs=bafSeries(pfMode==='p'?'f':pfMode),_be=_bs&&_bs[pfMonth-1]; if(_be&&_be.avail!=null){avail=+_be.avail;free=avail;_avSrc=' Source: Cash Flow / Net Worth (SALN) \u2014 Bank '+fmt(+_be.end||0)+' + Savings '+fmt(+_be.send||0)+' at '+({a:'Actual',b:'Budget',f:'Forecast'}[pfMode]||'Actual')+' '+S.month+' month-end. A Taken-out release is already inside Bank, never added again.';}}}catch(e){}
  $('msAvail').textContent=fmt(avail);
- $('msAvailNote').textContent=free>0?'This is your Free money at month end — bank + savings, plus Released to free cash, less Invested into Things I Own, shown for information only. Restricted, Committed and Assigned already did their work in the Planner, so they are not subtracted again.':'Your bank + savings is not positive yet — build funds first. Shown for information only.';
+ $('msAvailNote').innerHTML=(free>0?'This is your Free money at month end \u2014 bank + savings, shown for information only. Restricted, Committed and Assigned already did their work in the Planner, so they are not subtracted again.':'Your bank + savings is not positive yet \u2014 build funds first. Shown for information only.')+_avSrc+' <button type="button" class="ms-btn ghost" style="padding:4px 10px" onclick="showView(\'cashflow\')">Open Cash Flow \u2192</button> <button type="button" class="ms-btn ghost" style="padding:4px 10px" onclick="showView(\'networth\')">Open Net Worth (SALN) \u2192</button>';
  // transaction list for the month
  var txSortEl=$('msTxSort'),txSort=txSortEl?txSortEl.value:'date-asc';var list=S.txs.filter(function(tx){return tx.date.slice(0,7)===S.month}).slice().sort(function(x,y){if(txSort==='date-desc')return x.date>y.date?-1:x.date<y.date?1:0;if(txSort==='amount-desc')return (y.amount-x.amount)||(x.date<y.date?-1:1);if(txSort==='amount-asc')return (x.amount-y.amount)||(x.date<y.date?-1:1);if(txSort==='type'){var kx=((x.cat||'')+' '+(x.desc||'')).toLowerCase(),ky=((y.cat||'')+' '+(y.desc||'')).toLowerCase();return kx<ky?-1:kx>ky?1:(x.date<y.date?-1:1)}return x.date<y.date?-1:x.date>y.date?1:0}); /* view only: stored order untouched */
  if(!list.length){$('msTxList').innerHTML='<p class="ms-sub" style="margin-top:10px">No transactions recorded for this month yet. Add your first one above — or load the sample month to see the whole system move.</p>'}
@@ -4904,7 +4903,7 @@ html[data-theme="dark"] .fs-expand-btn[aria-pressed="true"]{background:#9fc0ea;c
   <span class="ms-step" data-ar="اللوحة 4 · القسم 4 — الاستثمار · النافذة الثالثة">PANEL 4 · SECTION 4 — INVEST · THE THIRD WINDOW</span>
   <h3 data-ar="المتاح للاستثمار — النافذة الثالثة">Available for investment — The Third Window</h3>
   <div class="ms-big" id="msAvail">–</div>
-  <p class="ms-sub" data-ar="الشهر المعروض: <b id=&quot;msInvMonth&quot;></b> — البنك + الادخار في نهاية الشهر، زائد المسحوب من الادخار، للعلم فقط. لا يُطرح المقيّد والملتزم به والمخصّص مرة أخرى.">Showing month: <b id="msInvMonth"></b> — bank + savings at month end, plus Released to free cash, less Invested into Things I Own, for information only. Restricted, Committed and Assigned are not subtracted again.</p><p class="ms-sub" id="msAvailNote"></p>
+  <p class="ms-sub" data-ar="الشهر المعروض: <b id=&quot;msInvMonth&quot;></b> — البنك + الادخار في نهاية الشهر، زائد المسحوب من الادخار، للعلم فقط. لا يُطرح المقيّد والملتزم به والمخصّص مرة أخرى.">Showing month: <b id="msInvMonth"></b> — bank + savings at month end, for information only. Restricted, Committed and Assigned are not subtracted again.</p><p class="ms-sub" id="msAvailNote"></p>
   <div id="msInsights"></div>
   <div style="margin-top:14px"><button class="ms-btn ghost" type="button" onclick="showView('overview')">Back to Overview — see the Whole Map</button></div>
 </div>
@@ -5812,7 +5811,7 @@ function syAnalyse(parsed,fileName){
   var amtN=typeof amt==='number'?amt:parseFloat(String(amt==null?'':amt).replace(/,/g,''));
   if(!(amtN>0)){A.badRows.push({row:r,reason:'Row '+r+': the amount must be a number above zero — the row was not imported.'});continue}
   row.amount=Math.round(amtN*1e6)/1e6;
-  row.pf=(typeof pf==='string'&&SY_PF_OK.indexOf(pf)>=0)?pf:'';
+  row.pf=(typeof pf==='string'&&SY_PF_OK.indexOf(pf)>=0)?pf:(({Income:'inc',Restricted:'r',Committed:'c',Assigned:'a',Fixed:'f',Variable:'v',Home:'h','Not posted':'none','Transfer only':'none'})[typeof pf==='string'?pf.trim():'']||'');
   var itm=syCV(inp,'I'+r);row.item=(typeof itm==='string'&&typeof PF_IT!=='undefined'&&PF_IT[itm])?itm:'';
   row.interestRow=(cat==='Interest & Fees');
   rawRows.push(row);
@@ -6383,7 +6382,7 @@ function syBuildContract(year){
    var dp=jx.date.split('-'),serial=Math.round(Date.UTC(+dp[0],+dp[1]-1,+dp[2])/86400000)+25569;
    row[0]=syC(serial,'dateN');
    row[2]=syC(jx.desc,'inpT');row[3]=syC(jx.cat,'inpT');row[4]=syC(jx.from,'inpT');row[5]=syC(jx.to,'inpT');
-   row[6]=syC(jx.amount,'inpN');row[7]=syC(jx.pf,'inpT');
+   row[6]=syC(jx.amount,'inpN');row[7]=syC(({inc:'Income',r:'Restricted',c:'Committed',a:'Assigned',f:'Fixed',v:'Variable',h:'Home',none:'Not posted'})[jx.pf]||jx.pf,'inpT');
   }else{
    row[0]=syC('','dateN');row[2]=syC('','inpT');row[3]=syC('','inpT');row[4]=syC('','inpT');row[5]=syC('','inpT');row[6]=syC('','inpN');row[7]=syC('','inpT');
   }
@@ -6394,7 +6393,7 @@ function syBuildContract(year){
   +'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D43:D102"><formula1>"Salary &amp; Income,Part-time Income,Family Support,Groceries,Housing &amp; Utilities,Transport,Health,Education,Debt Payment,Interest &amp; Fees,Savings Transfer,Loan Received,Loan Payment,Investment,Other"</formula1></dataValidation>'
   +'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="E43:E102"><formula1>"Outside,Bank,Savings,Loans,Things"</formula1></dataValidation>'
   +'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="F43:F102"><formula1>"Bank,Savings,Loans,Things,Outside"</formula1></dataValidation>'
-  +'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="H43:H102"><formula1>"inc,r,c,a,f,v,h,none"</formula1></dataValidation>'
+  +'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="H43:H102"><formula1>"Income,Restricted,Committed,Assigned,Fixed,Variable,Home,Not posted"</formula1></dataValidation>'
   +'</dataValidations>';
  var inputsSheet={name:'Inputs',widths:[13,12,26,18,12,12,12,14,12,12,12,12,12,13],rows:inp,merges:['A1:N1','A2:N2','A4:N4','A9:N9','A11:N11','A21:N21','A31:N31','A41:N41','A104:N104'],validations:dvXml};
  /* ----- Planner ----- */
@@ -6426,7 +6425,7 @@ function syBuildContract(year){
  pl[12]=plRowSum(12,[10,11,12],'Personal Expenses');
  pl[13]=plRowDiff(13,9,13,'NET CASH — Budget');
  pl[15]=[syC('ACTUAL — posted automatically from the Journal; brought-in actuals apply only to months with no Journal entries','seclbl')];
- var plActD={17:33,18:34,19:35,20:36,23:37,24:38,25:39},plActPf={17:'inc',18:'r',19:'c',20:'a',23:'f',24:'v',25:'h'};
+ var plActD={17:33,18:34,19:35,20:36,23:37,24:38,25:39},plActPf={17:'Income',18:'Restricted',19:'Committed',20:'Assigned',23:'Fixed',24:'Variable',25:'Home'};
  [17,18,19,20,23,24,25].forEach(function(row){
   var r=[];r[0]=syC(SY_PLAN_LBL[row],'lbl');
   for(var m=1;m<=12;m++){var C=xlCol(m),ms=syMS(Y,m);
@@ -6542,7 +6541,7 @@ function syBuildContract(year){
    if(row===3)f=m===1?'0':"('Cash Flow'!"+C+"4-'Cash Flow'!"+P+"9)+('Cash Flow'!"+C+"11-'Cash Flow'!"+P+'14)';
    else if(row===5)f="'Net Worth'!"+C+"9-'Net Worth'!"+C+"10-'Net Worth'!"+C+'11';
    else if(row===7)f='Invest!'+C+'7-(Invest!'+C+'3-Invest!'+C+'4-Invest!'+C+'5-Invest!'+C+'6)';
-   else if(row===9)f=sySumJ(ms,[['Inputs!$H$43:$H$102','<>none'],['Inputs!$H$43:$H$102','<>']]);
+   else if(row===9)f=sySumJ(ms,[['Inputs!$H$43:$H$102','<>Not posted'],['Inputs!$H$43:$H$102','<>']]);
    else if(row===10)f='SUM(Inputs!'+C+'33:'+C+'39)';
    r[m]=syF(f,'fxN')}
   ck[row-1]=r;
@@ -6624,10 +6623,10 @@ function syRenderInputsView(){
  gridSection('C · FORECAST — the latest expectation, by month','fc',false);
  gridSection('D · BROUGHT-IN ACTUALS — months managed in summary (a month with Journal entries takes its Actual from the Journal alone)','a',true);
  rows.push(HD('E · JOURNAL — every transaction, typed once',8));
- rows.push({cells:[LB('Date'),LB('Description'),LB('Category'),LB('From'),LB('To'),LB('Amount'),LB('Posts to')]});
+ rows.push({cells:[LB('Date'),LB('Description'),LB('Category'),LB('From'),LB('To'),LB('Amount'),LB('Posts to Planner as')]});
  if(!jrows.length)rows.push({cells:[{t:'No journal entries for '+Y+' yet. Record transactions in Record Once (Session 1) and they appear here — and in the downloaded template.',cls:'note',span:7}]});
  jrows.slice(0,60).forEach(function(j){
-  rows.push({cells:[{t:xlEsc(j.date)},{t:xlEsc(j.desc)},{t:xlEsc(j.cat)},{t:xlEsc(j.from)},{t:xlEsc(j.to)},IN(j.amount),{t:xlEsc(j.pf),cls:'in'}]})});
+  rows.push({cells:[{t:xlEsc(j.date)},{t:xlEsc(j.desc)},{t:xlEsc(j.cat)},{t:xlEsc(j.from)},{t:xlEsc(j.to)},IN(j.amount),{t:xlEsc((typeof XL_PF!=='undefined'&&XL_PF[j.pf])||j.pf),cls:'in'}]})});
  rows.push({cells:[{t:'One workbook, inside the app and in Excel: Download writes these figures into the 21-sheet SIMO workbook (SulitSpend-SIMO-'+Y+'-from-my-app.xlsx) and Upload reads the same workbook back. Work here on the go, or in Excel — same SIMO door.',cls:'note',span:8}]});
  G.innerHTML=xlGrid(rows,8);
 }
@@ -6834,8 +6833,8 @@ function cxBasisBadge(k){var ar=(typeof lang!=="undefined"&&lang==="ar");
  return k==="b"?(ar?"الميزانية · الخطة من مخطط ميزانيتك":"BUDGET · the plan from your Budget planner")
  :k==="f"?(ar?"التوقع · الفعلي حيث سُجّل، والميزانية لبقية الأشهر":"FORECAST · actual where recorded, budget for the rest")
  :(ar?"الفعلي · ما سجّلته في «سجّل مرة واحدة»":"ACTUAL · what you recorded in Record Once")}
-window.cxSetBasis=function(k){if(k!=="a"&&k!=="b"&&k!=="f")k="a";cxState.basis=k;
- try{localStorage.setItem("fcis-cx-mode",k)}catch(e){}cxRender()};
+window.cxSetBasis=function(k){if(k!=="a"&&k!=="b"&&k!=="f")k="a";cxState.basis=k;if(typeof pfMode!=='undefined')pfMode=k;
+ try{localStorage.setItem("fcis-cx-mode",k)}catch(e){}try{if(typeof updateFramework==="function")updateFramework()}catch(e){}cxRender()};
 function cxSlicerHtml(k){var B=[["a",cxBasisLab("a")],["b",cxBasisLab("b")],["f",cxBasisLab("f")]];
  var ar=(typeof lang!=="undefined"&&lang==="ar");
  return '<div class="fs-sl" role="group" aria-label="'+(ar?"اعرض الفعلي أو الميزانية أو التوقع":"Show Actual, Budget or Forecast")+'" style="margin:0">'
@@ -6905,7 +6904,7 @@ function cxPfHas(o){if(!o)return false;var ks=['inc','r','c','a','f','v','h'];fo
 function cxPrevMonth(m){var y=Number(m.slice(0,4)),mo=Number(m.slice(5,7));mo--;if(mo===0){mo=12;y--}return y+'-'+(mo<10?'0':'')+mo}
 function cxMonthParts(m){return {y:Number(m.slice(0,4)),mo:Number(m.slice(5,7))}}
 function cxLoadSample(){var b=document.getElementById("msSample");if(b){b.click()}var S=cxMS();var inp=document.getElementById("cxMonth");if(inp&&S.month)inp.value=S.month;cxRender()}
-function renderCeoView(){var S=cxMS();var inp=document.getElementById('cxMonth');if(inp&&!inp.value){inp.value=S.month||new Date().toISOString().slice(0,7)}cxRender()}
+function renderCeoView(){if(typeof pfMode!=='undefined'&&(pfMode==='a'||pfMode==='b'||pfMode==='f')&&typeof cxState!=='undefined')cxState.basis=pfMode;var S=cxMS();var inp=document.getElementById('cxMonth');if(inp&&!inp.value){inp.value=S.month||new Date().toISOString().slice(0,7)}cxRender()}
 /* Build one KPI. o: {label, unit, cur, prev, lower, mode:'pct'|'pp'|'abs', bench:{on,watch} for no-prev fallback, zeroPrev:'on'|'watch'|'att', fmt:'money'|'num'|'pct'} */
 function cxKPI(S,o){
  if(o.cur===null||o.cur===undefined||(typeof o.cur==='number'&&isNaN(o.cur))){
@@ -6933,7 +6932,7 @@ function cxKPI(S,o){
  var ctxt=hasCmp?((dVal>=0?'+':'−')+(o.mode==='pp'?Math.abs(dVal).toFixed(2)+'pp':(o.mode==='abs'?Math.abs(dVal).toFixed(1)+' mo':Math.abs(dVal).toFixed(2)+'%'))):((o.prev===0&&o.cur!==0)?'new this month':'');var pill=status==='npy'?'— No prior year':(status==='on'?'On Track':(status==='watch'?'Watchlist':'Needs Attention'));
  if(hasCmp&&(o.mode==='pct'||o.mode==='abs'||o.mode==='pp')){var e2=dVal;pill+=' ('+(e2>=0?'+':'')+(Math.round(e2*10)/10)+(o.mode==='pp'?'pp':(o.mode==='abs'?' mo':'%'))+')'}
  return {label:o.label,ph:false,status:status,vtxt:disp,ctxt:ctxt,sortVal:(o.mode==='pp'?(o.lower?-dVal:dVal)*5:(o.mode==='abs'?dVal*10:dVal)),cur:o.cur,prev:o.prev,mode:o.mode,lower:!!o.lower,unit:o.unit||'',
-  html:'<div class="cx-card '+status+'"><small>'+cxEsc(o.label)+'</small><div class="cx-big">'+disp+'</div><div class="cx-unit">'+cxEsc(o.unit||'')+'</div><div class="cx-vs">'+dTxt+'</div><span class="cx-pill">'+pill+'</span></div>'}}
+  html:'<div class="cx-card '+status+'"><small>'+cxEsc(o.label)+'</small><div class="cx-big">'+disp+'</div><div class="cx-unit">'+cxEsc(o.unit||'')+'</div><div class="cx-vs">'+dTxt+'</div><span class="cx-pill">'+pill+'</span>'+(o.src?'<div class="cx-src" style="margin-top:8px;font-size:12px;line-height:1.45;opacity:.85">'+cxEsc(o.src)+(o.link?' <button type="button" class="cx-src-link" style="font:inherit;font-weight:700;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:0" onclick="'+o.link+'">'+cxEsc(o.linkLab||'Open source \u2192')+'</button>':'')+'</div>':'')+'</div>'}}
 /* retirement contribution for one month: Record Once entries of the Retirement Savings item, else the planner's actual figure */
 function cxRet(S,PF,mm){var t=0,f=false;if(cxState.basis==='a')(S.txs||[]).forEach(function(tx){if(tx&&tx.date&&tx.date.slice(0,7)===mm&&(tx.item==='retire'||(!tx.item&&/retirement/i.test(tx.desc||'')))){t+=+tx.amount||0;f=true}});if(f)return t;
  var y=+mm.slice(0,4),mo=+mm.slice(5,7),a=cxRecFor(PF,y,mo,cxState.basis);return (a&&a.x&&a.x.retire!=null)?(+a.x.retire||0):0}
@@ -6981,9 +6980,9 @@ function cxRender(){
  spRate=(hasData&&E.inc>0&&E.spend!==null&&E.spend!==undefined)?E.spend/E.inc:null;pSpRate=(PE.inc>0&&PE.spend!==null&&PE.spend!==undefined)?PE.spend/PE.inc:null;
  var efBal=null,pEfBal=null,debtRatio=null,pDebtRatio=null,nwGrowth=null,pNwGrowth=null;
  (function(){ function efAt(y,mo){ if(mo<1)return null;
-   try{ if(typeof onList==='function'&&typeof pfYear!=='undefined'&&+pfYear===y){var it=onList().filter(function(x){return /emergency fund/i.test(x.name||'')})[0]; if(it&&it.vals&&it.vals[mo-1]!=null)return +it.vals[mo-1];} }catch(e){}
+   /* dynamic: opening Emergency Fund (Things I Own) + Planner emergency flow on selected basis */
    var tot=0,any=false; try{var _eo=(PF.own||[]).filter(function(x){return /emergency fund/i.test(x.name||"")})[0]; if(_eo)tot+=Number(_eo.v0)||0;}catch(e){} for(var mm=1;mm<=mo;mm++){var r=((PF.data[y]||{})[mm])||{},o=cxRecFor(PF,y,mm,cxState.basis)||{}; if(o&&o.x&&o.x.emergency!=null){tot+=+o.x.emergency||0;any=true;}}
-   return any?Math.round(tot*100)/100:null; }
+   if(any)return Math.round(tot*100)/100; try{var _it=(PF.own||[]).filter(function(x){return /emergency fund/i.test(x.name||"")})[0]; if(_it&&_it.vals&&_it.vals[mo-1]!=null&&+pfYear===y)return +_it.vals[mo-1];}catch(e){} return null; }
   efBal=hasData?efAt(P.y,P.mo):null;
   pEfBal=(cxState.view==='ytd')?efAt(P.y-1,P.mo):(P.mo>1?efAt(P.y,P.mo-1):null);
   debtRatio=(hasData&&own>0)?st.end.loans/own:null;
@@ -7010,9 +7009,9 @@ function cxRender(){
   {key:'C',title:'Section C · Cash & Liquidity',cls:'c5',kpis:[
    cxKPI(S,{label:'Cash on Hand',unit:U,cur:st.end.bank,prev:PCash,fmt:'money'}),
    cxKPI(S,{label:'Savings Balance',unit:U,cur:st.end.savings,prev:PSav,fmt:'money'}),
-   cxKPI(S,{label:'Total Funds (cash + savings)',unit:U,cur:funds,prev:pFunds,fmt:'money'}),
+   cxKPI(S,{label:'Total Funds (cash + savings)',unit:U,cur:funds,prev:pFunds,fmt:'money',src:'Source: Bank + Savings at '+({a:'Actual',b:'Budget',f:'Forecast'}[cxState.basis]||'Actual')+' month-end — same amount as Available for Investment (Third Window), information only',link:"showView('investments')",linkLab:'Open Available for Investment →'}),
    cxKPI(S,{label:'Months of Cover',unit:'months of spending',cur:cover,prev:pCover,fmt:'num',mode:'abs',bench:{on:6,watch:3}}),
-   cxKPI(S,{label:'Emergency Fund Balance',unit:U,cur:efBal,prev:pEfBal,fmt:'money',bench:(st.agg.f>0?{on:st.agg.f*12,watch:st.agg.f*3}:null)})]},
+   cxKPI(S,{label:'Emergency Fund Balance',unit:U,cur:efBal,prev:pEfBal,fmt:'money',bench:(st.agg.f>0?{on:st.agg.f*12,watch:st.agg.f*3}:null),src:'Source: Things I Own \u2192 Emergency Fund opening + Planner \u201cEmergency fund\u201d flow, '+({a:'Actual',b:'Budget',f:'Forecast'}[cxState.basis]||'Actual')+' to '+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[P.mo-1]+' '+P.y)+' month-end',link:"showView('networth')",linkLab:'Open Net Worth (SALN) \u2192 Things I Own'})]},
   {key:'D',title:'Section D · Wealth & Position',cls:'c5',kpis:[
    cxKPI(S,{label:'Net Worth (SALN)',unit:U,cur:worth,prev:pWorth,fmt:'money'}),
    cxKPI(S,{label:'What I Own',unit:U,cur:own,prev:pOwn,fmt:'money'}),
@@ -9556,7 +9555,7 @@ const pfMonLong = m => new Date(pfYear, m - 1, 1).toLocaleDateString(pfLoc(), {m
 const pfFmt = v => (v < 0 ? "(" + ssOutFmt(Math.abs(v)) + ")" : ssOutFmt(v));
 const pfSigned = v => (v > 0 ? "+" : v < 0 ? "−" : "") + money(Math.abs(Math.round(v)));
 
-function pfTab(t){ pfMode = t; updateFramework(); }
+function pfTab(t){ pfMode = t; if((t==='a'||t==='b'||t==='f')&&typeof cxState!=='undefined'){cxState.basis=t;try{localStorage.setItem('fcis-cx-mode',t)}catch(e){}} updateFramework(); if(typeof activeView!=='undefined'&&activeView==='ceo'&&typeof cxRender==='function')cxRender(); }
 /* Balance-of-year forecast: actual where recorded (locked), otherwise the forecast override, otherwise the budget */
 function pfFc(m){ if(typeof ssBeforeStart==="function"&&ssBeforeStart(pfYear,m)) return {k:"b",o:{}}; const r = pfRec(pfYear, m); return pfHas(r.a) ? {k: "a", o: r.a} : r.fc ? {k: "f", o: r.fc} : {k: "b", o: r.b || {}}; }
 const pfVal = (m, md) => (typeof ssBeforeStart==="function"&&ssBeforeStart(pfYear,m)) ? {} : (md === "f" ? pfFc(m).o : ((PF.data[pfYear] || {})[m] || {})[md]);
@@ -18325,8 +18324,10 @@ function svgGround(el){
   var sr=s.getBoundingClientRect();
   if(sr.width<4||sr.height<4)continue;
   if(cx<sr.left||cx>sr.right||cy<sr.top||cy>sr.bottom)continue;
-  var fill=parse(getComputedStyle(s).fill);
-  if(fill&&fill[3]>0.85)found=[fill[0],fill[1],fill[2]];
+  var scs=getComputedStyle(s),fill=parse(scs.fill);
+  if(fill){var a=fill[3]*(parseFloat(scs.fillOpacity)||1)*(parseFloat(scs.opacity)||1);
+   if(a>0.03){var base=parse(getComputedStyle(document.body).backgroundColor)||[11,18,32,1];
+    found=[fill[0]*a+base[0]*(1-a),fill[1]*a+base[1]*(1-a),fill[2]*a+base[2]*(1-a)];}}
  }
  return found;
 }
@@ -18352,7 +18353,7 @@ function directText(el){
 }
 function fixOne(el){
  var t=directText(el);if(!t)return;
- if(el.matches&&el.matches('th.ss-selcol,.baf-sig-ok,.ff-tab.on')){
+ if(el.matches&&el.matches('th.ss-selcol,.baf-sig-ok,.ff-tab.on,.sm-engine,.sm-engine *')){
   el.style.removeProperty('color');el.style.removeProperty('background-color');return;}
  var r=el.getBoundingClientRect();
  if(r.width<2||r.height<2||r.right<0||r.left>innerWidth)return;
@@ -18482,6 +18483,128 @@ setTimeout(build,1400);setTimeout(build,2800);setInterval(build,2500);
 document.addEventListener("input",function(e){
  if(e.target&&/^cp(Sales|Exp|Coll|Pay)$/.test(e.target.id))setTimeout(build,60);});
 })();
+</script>
+
+<script>/* Batch SVG Gestalt 2026-12-26: two ways / roll-forward / timing / takeaways / opening / P&L summary */
+(function(){
+"use strict";
+function ar(){return typeof lang!=="undefined"&&lang==="ar"}
+function L(en,a){return ar()?a:en}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(v){try{return typeof money==="function"?money(v):Math.round(v).toLocaleString()}catch(e){return Math.round(v).toLocaleString()}}
+function basisLab(){var m=(typeof pfMode!=="undefined")?pfMode:"b";return m==="a"?L("Actual","فعلي"):m==="f"?L("Forecast","توقع"):L("Budget","ميزانية")}
+function monLab(){var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return M[((typeof pfMonth!=="undefined"?pfMonth:1)-1)]+" "+(typeof pfYear!=="undefined"?pfYear:"")}
+function data(){try{var m=(typeof pfMode!=="undefined")?pfMode:"b";if(m==="p")m="f";var s=bafSeries(m),e=s&&s[(typeof pfMonth!=="undefined"?pfMonth:1)-1];return e||null}catch(e){return null}}
+function bars(rows,unit){var max=Math.max.apply(null,rows.map(function(r){return Math.abs(r[1])}).concat([1]));
+ var o='<svg viewBox="0 0 1000 '+(rows.length*54+16)+'" style="width:100%;height:auto;display:block" role="img">';
+ rows.forEach(function(r,i){var y=8+i*54,w=Math.max(Math.abs(r[1])/max*560,2);
+  o+='<text x="0" y="'+(y+24)+'" font-size="16" font-weight="700" fill="var(--heading,#0d1f3c)">'+esc(r[0])+'</text>';
+  o+='<rect x="300" y="'+y+'" width="'+w.toFixed(1)+'" height="34" rx="8" fill="'+r[2]+'"><title>'+esc(r[0])+': '+esc(fmt(r[1]))+'</title></rect>';
+  o+='<text x="'+(308+w)+'" y="'+(y+24)+'" font-size="16" font-weight="800" fill="var(--heading,#0d1f3c)">'+esc(fmt(r[1]))+'</text>'});
+ return o+'</svg>'}
+function card(id,title,svg,insight,source,link,linkLab){
+ return '<div class="ss-batch-svg" data-batch="'+id+'" style="border:1px solid var(--line,#dde5ec);border-radius:16px;padding:16px 18px;margin:16px 0;background:var(--surface,#fff)">'
+ +'<div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted,#5b6b82)">'+esc(basisLab())+' · '+esc(monLab())+'</div>'
+ +'<h3 style="margin:4px 0 10px">'+esc(title)+'</h3>'+svg
+ +'<p style="margin:10px 0 4px;line-height:1.55"><b>'+L("Insight:","رؤية:")+'</b> '+esc(insight)+'</p>'
+ +'<p style="margin:0;font-size:13px;color:var(--muted,#5b6b82)"><b>'+L("Source:","المصدر:")+'</b> '+esc(source)
+ +(link?' <button type="button" style="font:inherit;font-weight:700;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:0" onclick="'+link+'">'+esc(linkLab)+'</button>':'')+'</p></div>'}
+function put(anchor,id,html,before){if(!anchor)return;var old=document.querySelector('[data-batch="'+id+'"]');
+ if(old){if(old._h!==html){old.outerHTML=html;var n=document.querySelector('[data-batch="'+id+'"]');if(n)n._h=html}return}
+ anchor.insertAdjacentHTML(before?'beforebegin':'afterend',html);
+ var n=document.querySelector('[data-batch="'+id+'"]');if(n)n._h=html}
+function head(sec){return sec?sec.querySelector('.section-head')||sec.firstElementChild:null}
+function render(){
+ var e=data();if(!e)return;
+ var inc=+e.inc||0,sur=+e.sur||0,exp=inc-sur,beg=+e.beg||0,end=+e.end||0,net=+e.net||0;
+ var sr=inc?sur/inc*100:0;
+ // Two ways
+ put(head(document.getElementById('cfGrow')),'two-ways',card('two-ways',
+  L("Two ways — your two levers this month","طريقتان — رافعتاك هذا الشهر"),
+  bars([[L("1 · Spend less — personal expenses","١ · أنفق أقل"),exp,"#c4503a"],[L("2 · Earn more — income","٢ · اكسب أكثر"),inc,"#15976f"],[L("Net surplus kept","الفائض المحتفظ به"),sur,"#0d1f3c"]]),
+  L("Spending less widens the gap from below; earning more widens it from above. This month you keep "+fmt(sur)+" ("+sr.toFixed(1)+"% of income) — every 1% of expenses cut adds about "+fmt(exp/100)+" to surplus.",
+    "الإنفاق الأقل يوسّع الفجوة من الأسفل، وكسب المزيد من الأعلى. تحتفظ هذا الشهر بـ"+fmt(sur)+"."),
+  L("Budget Planner, "+basisLab()+" "+monLab()+".","مخطط الميزانية."),"showView('budgeting')",L("Open Personal Budgeting →","افتح الميزانية ←")));
+ // Cash Roll-Forward
+ put(head(document.getElementById('money-system-2')),'rollforward',card('rollforward',
+  L("Cash Roll-Forward — Beginning + In − Out = Ending","ترحيل النقد"),
+  bars([[L("Beginning cash","النقد الافتتاحي"),beg,"#5b6b82"],[L("Money in","الداخل"),inc,"#15976f"],[L("Money out (incl. savings moved)","الخارج"),inc-net,"#c4503a"],[L("Ending cash → next month beginning","النقد الختامي"),end,"#0d1f3c"]]),
+  L("Ending cash "+fmt(end)+" becomes next month's beginning automatically — nothing to type. Net cash this month is "+fmt(net)+".",
+    "يصبح النقد الختامي بداية الشهر التالي تلقائيًا."),
+  L("Cash Flow / Budget Planner, "+basisLab()+" "+monLab()+" month-end.","التدفق النقدي."),"showView('cashflow')",L("Open Cash Flow →","افتح التدفق ←")));
+ // Payment timing
+ put(head(document.getElementById('cfS3')),'timing',card('timing',
+  L("Payment timing — month total vs cash buffer","توقيت الدفع"),
+  bars([[L("Money in this month","الداخل هذا الشهر"),inc,"#15976f"],[L("Money out this month","الخارج هذا الشهر"),inc-net,"#c4503a"],[L("Ending cash buffer","احتياطي النقد الختامي"),end,"#f1b74c"]]),
+  L("A positive month still needs cash on the due date. Your ending buffer is "+fmt(end)+" — keep bills after payday, or hold at least one bill cycle inside that buffer.",
+    "الشهر الإيجابي ما زال يحتاج نقدًا في تاريخ الاستحقاق."),
+  L("Cash Flow, "+basisLab()+" "+monLab()+". Payday/due-date list below stays yours to type.","التدفق النقدي."),"showView('cashflow')",L("Open Cash Flow →","افتح ←")));
+ // Takeaways
+ put(head(document.getElementById('cfTake')),'takeaways',card('takeaways',
+  L("Takeaways — this month in three numbers","الخلاصة — ثلاثة أرقام"),
+  bars([[L("Savings kept (net surplus)","الادخار المحتفظ به"),sur,"#15976f"],[L("Ending cash","النقد الختامي"),end,"#0d1f3c"],[L("Personal expenses","المصروفات الشخصية"),exp,"#c4503a"]]),
+  L("You keep "+sr.toFixed(1)+"% of income this month. Save in order — Restricted, Committed, Assigned — then invest only the free surplus.",
+    "تحتفظ بنسبة "+sr.toFixed(1)+"% من الدخل هذا الشهر."),
+  L("Budget Planner + Cash Flow, "+basisLab()+" "+monLab()+".","المخطط والتدفق."),"showView('ceo')",L("Open My Money Cockpit →","افتح قمرة القيادة ←")));
+ // Opening balances
+ var od=document.getElementById('msOpenDetail');
+ var _op=null;try{_op=(typeof S!=="undefined"&&S&&S.opening)||(JSON.parse(localStorage.getItem('fcisSmartSpendSystemV2')||'null')||{}).opening}catch(e){} if(od&&_op){var op=_op;
+  put(od,'opening',card('opening',
+   L("Opening balances — where you start","الأرصدة الافتتاحية"),
+   bars([[L("Bank","البنك"),+op.bank||0,"#15976f"],[L("Savings","الادخار"),+op.savings||0,"#2e7fb8"],[L("Things I Own","ما أملكه"),+op.things||0,"#0d1f3c"],[L("Loans I Owe","ما عليّ"),+op.loans||0,"#c4503a"]]),
+   L("Opening Net Worth (SALN) = Bank + Savings + Things I Own − Loans I Owe = "+fmt((+op.bank||0)+(+op.savings||0)+(+op.things||0)-(+op.loans||0))+". Every line below is editable; totals follow.",
+     "صافي الثروة الافتتاحي يساوي البنك والادخار وما تملكه ناقص ما عليك."),
+   L("Record Once → Starting balances detail below.","سجّل مرة واحدة."),"showView('budgeting')",L("Open Record Once →","افتح ←")),true)}
+ // P&L Review summary above old table (table kept untouched)
+ var hs=[].slice.call(document.querySelectorAll('h3.ow-h'));
+ var pl=hs.filter(function(h){return /P&L Review|الربح والخسارة/.test(h.innerText)})[0];
+ if(pl){var anchor=pl.parentElement.querySelector('.fs-pl-major')||pl;
+  put(anchor,'pl-summary',card('pl-summary',
+   L("P&L Review summary — above the table","ملخص الربح والخسارة"),
+   bars([[L("Income","الدخل"),inc,"#15976f"],[L("Personal expenses","المصروفات الشخصية"),exp,"#c4503a"],[L("Net surplus","الفائض الصافي"),sur,"#0d1f3c"]]),
+   L("Income "+fmt(inc)+" − Personal expenses "+fmt(exp)+" = Net surplus "+fmt(sur)+" ("+sr.toFixed(1)+"% of income), "+basisLab()+" "+monLab()+". The full P&L Review table below is unchanged.",
+     "الدخل ناقص المصروفات يساوي الفائض. الجدول الكامل أدناه دون تغيير."),
+   L("Budget Planner detail, "+basisLab()+" "+monLab()+".","تفاصيل المخطط."),"showView('budgeting')",L("Open Personal Budgeting →","افتح ←")),true)}
+}
+var last="";
+function tick(){var k=[typeof pfMode!=="undefined"?pfMode:"",typeof pfMonth!=="undefined"?pfMonth:"",typeof pfYear!=="undefined"?pfYear:"",typeof moneyUnit!=="undefined"?moneyUnit:"",typeof currency!=="undefined"?currency:"",ar()?"ar":"en",document.querySelectorAll('h3.ow-h').length,!!document.getElementById('msOpenDetail')].join("|");
+ if(k!==last){last=k;try{render()}catch(e){}}}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,600)});
+setInterval(tick,1500);
+window.ssBatchSvgRender=function(){last="";tick()};
+})();
+</script>
+
+<style id="phoneBugs20261226Css">
+/* Phone bugs 2026-12-26 */
+.bsx-body>*{min-width:0!important}
+.bsx-card,.bsx-ratios,.bsx-ratio{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+.bsx-ratios{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.bsx-ratio .vs{flex-wrap:wrap}
+.bsx-tblwrap{max-width:100%!important;overflow-x:auto!important}
+table.kai-ws-table.ss-two-col,table.kai-ws-table:not(:has(td:nth-child(3))){min-width:0!important;width:100%!important}
+table.kai-ws-table.ss-two-col td:last-child,table.kai-ws-table:not(:has(td:nth-child(3))) td:last-child{text-align:end!important;white-space:nowrap}
+@media(max-width:700px){
+ .bsx-body{grid-template-columns:minmax(0,1fr)!important;padding:12px!important}
+ .bsx-ratio{padding:10px!important}
+ .bsx-ratio .val{font-size:1.25rem!important;overflow-wrap:anywhere}
+ table.fs-sched.sy-wide col:nth-child(2){width:124px!important}
+ table.fs-sched.sy-wide col:nth-child(n+3){width:84px!important}
+ table.fs-sched.sy-wide th:not([colspan]),table.fs-sched.sy-wide td:not([colspan]){
+   overflow:hidden!important;white-space:normal!important;overflow-wrap:break-word!important;text-overflow:clip!important}
+ table.fs-sched.sy-wide th:nth-child(2),table.fs-sched.sy-wide td:nth-child(2){
+   width:124px!important;min-width:124px!important;max-width:124px!important}
+ table.fs-sched.sy-wide th:nth-child(n+3),table.fs-sched.sy-wide td:nth-child(n+3){
+   width:84px!important;min-width:84px!important;max-width:84px!important}
+}
+</style>
+<script id="phoneBugs20261226Js">
+/* mark 2-column worksheet tables (SALN statement) so phone shows values */
+(function(){function mark(){document.querySelectorAll('table.kai-ws-table').forEach(function(t){
+ var mx=0;for(var i=0;i<t.rows.length;i++)mx=Math.max(mx,t.rows[i].cells.length);
+ if(mx<=2)t.classList.add('ss-two-col');});}
+ document.addEventListener('DOMContentLoaded',function(){mark();setTimeout(mark,800);setTimeout(mark,2000);});
+ setInterval(mark,2500);window.ssPhoneBugsMark=mark;})();
 </script>
 </body>
 </html>
