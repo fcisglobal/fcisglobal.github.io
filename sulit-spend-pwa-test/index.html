@@ -2498,63 +2498,120 @@ table td.sel,table td.cur{background:rgba(224,178,58,.16)!important}
 
 <!-- ================= OVERVIEW ================= -->
 <div class="view" id="overview">
-<!-- ss-multicurrency-2026-12-27 --><style>#ssFxPanel,#ssFxPanel *{color:#14213D!important}</style>
+<!-- ss-multicurrency-2026-12-27 ss-fx-live-2026-12-27 --><style>#ssFxPanel,#ssFxPanel *{color:#14213D!important}</style>
 <section id="ssFxPanel" data-ssfx="1" style="margin:14px 0;padding:16px;border:2px solid #D1A244;border-radius:14px;background:#FFFDF6;color:#14213D">
 <h3 style="margin:0 0 6px;color:#14213D"><span data-ar="عملات متعددة — عملة واحدة للتقارير">Multi-currency — one reporting currency</span></h3>
-<p style="margin:0 0 10px"><span data-ar="عملة التقارير هي عملة مكان عملك وراتبك. أدخل كل مبلغ بعملته الأصلية؛ يحوّله النظام بسعر الصرف الذي تحدده أنت.">Your <b>Reporting currency (where you earn)</b> is the currency of your location and salary (example: Saudi Arabia → SAR). Enter each amount in its <b>original currency</b> — for example back-home Fixed and Variable expenses in PHP — and the system converts it using the exchange rate <b>you define in the rate table below</b>. Original currency, amount and rate stay visible for audit. Different currencies are never added directly. Monthly flows use the transaction/month rate; cash, asset and loan balances use the reporting-date rate.</span></p>
+<p style="margin:0 0 10px"><span data-ar="عملة التقارير هي عملة مكان عملك وراتبك. يُجلب سعر الصرف اليومي المباشر تلقائيًا؛ يمكنك تجاوزه بسعر التحويل أو البنك الفعلي، وقفل سعر الشهر حتى لا تتحرك الأشهر المغلقة.">Your <b>Reporting currency (where you earn)</b> is the currency of your location and salary (example: Saudi Arabia → SAR). Enter each amount in its <b>original currency</b> — for example back-home Fixed and Variable expenses in PHP. The <b>live daily exchange rate is fetched automatically online</b>; you may <b>override</b> it only with your actual remittance/bank rate, and <b>lock a month's rate</b> so closed months never move. Original currency, amount and rate stay visible for audit. Different currencies are never added directly.</span></p>
 <label><b><span data-ar="عملة التقارير (حيث تكسب)">Reporting currency (where you earn)</span></b>
 <select id="ssFxReporting"><option>SAR</option><option>PHP</option><option>CAD</option><option>USD</option><option>AED</option></select></label>
-<div style="margin:10px 0"><b><span data-ar="جدول أسعار الصرف (قابل للتعديل)">Exchange-rate table (editable — source: your rate, update it here)</span></b>
-<span id="ssFxRates"></span></div>
+<p id="ssFxStatus" style="margin:8px 0;font-size:13px"><span data-ar="جارٍ جلب السعر المباشر…">Fetching live rate…</span></p>
+<div style="margin:10px 0"><b><span data-ar="أسعار الصرف المباشرة (تجاوز يدوي اختياري)">Live exchange rates — manual override only if your bank/remittance rate differs</span></b><br>
+<span id="ssFxRates"></span>
+<button type="button" id="ssFxReset" style="margin-left:8px"><span data-ar="إعادة إلى السعر المباشر">Reset to live rate</span></button></div>
+<div style="margin:10px 0"><label><b><span data-ar="شهر السعر">Rate month</span></b>
+<input type="month" id="ssFxMonth"></label>
+<button type="button" id="ssFxLock"><span data-ar="قفل سعر هذا الشهر">Lock this month's rate</span></button>
+<span id="ssFxLockNote" style="font-size:13px"></span></div>
 <table style="width:100%;border-collapse:collapse" id="ssFxTable">
 <tr><th align="left">Line</th><th>Original amount</th><th>Currency</th><th>Rate used</th><th>Converted (reporting)</th></tr>
 </table>
 <p style="margin:10px 0 0"><b>Total converted: <span id="ssFxTotal">—</span></b> · Check (total − sum of converted lines): <b id="ssFxCheck">0</b></p>
-<p style="margin:4px 0 0;font-size:13px">Restricted, Committed and Assigned buckets follow the same rule: enter original currency, convert, bucket totals in reporting currency — no double counting.</p>
+<p style="margin:4px 0 0;font-size:13px">Restricted, Committed and Assigned buckets follow the same rule: enter original currency, convert at the live/locked/override rate, bucket totals in reporting currency — no double counting. Monthly flows use the locked month rate; balances use the reporting-date rate.</p>
 </section>
 <script>
 (function(){
-var RATES={SAR:15.50,PHP:1,CAD:41.00,USD:58.00,AED:15.80}; /* PHP per 1 unit, editable */
+var DEF={SAR:15.50,PHP:1,CAD:41.00,USD:58.00,AED:15.80}; /* PHP per 1 unit, fallback */
 var LINES=[["Back-home Fixed expenses",31000,"PHP"],["Back-home Variable expenses",15500,"PHP"],
 ["Restricted bucket",7750,"PHP"],["Committed bucket",23250,"PHP"],["Assigned bucket",46500,"PHP"]];
-try{var saved=JSON.parse(localStorage.getItem("ssFx20261227")||"null");
- if(saved){RATES=saved.rates||RATES;LINES=saved.lines||LINES;
-  document.getElementById("ssFxReporting").value=saved.reporting||"SAR";}}catch(e){}
+var S={live:null,liveDate:"",fetchedAt:"",overrides:{},locked:{},month:"",reporting:"SAR",lines:null};
+try{var saved=JSON.parse(localStorage.getItem("ssFxLive20261227")||"null");
+ if(saved)for(var k in S)if(saved[k]!==undefined)S[k]=saved[k];}catch(e){}
+if(S.lines)LINES=S.lines;
 var rep=document.getElementById("ssFxReporting"),ratesEl=document.getElementById("ssFxRates"),
-    tbl=document.getElementById("ssFxTable");
-Object.keys(RATES).forEach(function(c){
- var l=document.createElement("label");l.style.marginRight="12px";
- l.innerHTML=c+" = <input size='6' data-rate='"+c+"' value='"+RATES[c]+"'> PHP";
+ tbl=document.getElementById("ssFxTable"),statusEl=document.getElementById("ssFxStatus"),
+ monthEl=document.getElementById("ssFxMonth"),lockNote=document.getElementById("ssFxLockNote");
+rep.value=S.reporting||"SAR";
+var now=new Date(),curMonth=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2);
+monthEl.value=S.month||curMonth;
+Object.keys(DEF).forEach(function(c){
+ var l=document.createElement("label");l.style.marginRight="12px";l.style.whiteSpace="nowrap";
+ l.innerHTML=c+" = <input size='7' data-rate='"+c+"' placeholder='live'> PHP <span data-ratesrc='"+c+"' style='font-size:12px'></span>";
  ratesEl.appendChild(l);});
 LINES.forEach(function(ln,i){
  var tr=document.createElement("tr");
  tr.innerHTML="<td>"+ln[0]+"</td><td><input size='10' data-amt='"+i+"' value='"+ln[1]+"'></td>"+
- "<td><select data-cur='"+i+"'>"+Object.keys(RATES).map(function(c){
+ "<td><select data-cur='"+i+"'>"+Object.keys(DEF).map(function(c){
    return "<option"+(c===ln[2]?" selected":"")+">"+c+"</option>";}).join("")+"</select></td>"+
  "<td data-rateused='"+i+"'></td><td data-conv='"+i+"'></td>";
  tbl.appendChild(tr);});
 window.ssFxConvert=function(amount,from,reporting,rates){
  return amount*(rates[from]/rates[reporting]);};
 function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:2});}
+function effective(){
+ var base={},c;for(c in DEF)base[c]=(S.live&&S.live[c])||DEF[c];
+ var locked=S.locked[monthEl.value];
+ if(locked)return{rates:locked,mode:"locked"};
+ for(c in S.overrides)if(S.overrides[c]>0)base[c]=S.overrides[c];
+ return{rates:base,mode:Object.keys(S.overrides).length?"override":"live"};}
+function persist(){S.reporting=rep.value;S.month=monthEl.value;S.lines=LINES;
+ try{localStorage.setItem("ssFxLive20261227",JSON.stringify(S));}catch(e){}}
 function update(){
- var reporting=rep.value,sum=0;
- document.querySelectorAll("[data-rate]").forEach(function(inp){
-   RATES[inp.getAttribute("data-rate")]=parseFloat(inp.value)||0;});
+ var eff=effective(),RATES=eff.rates,reporting=rep.value,sum=0;
+ Object.keys(DEF).forEach(function(c){
+  var inp=document.querySelector("[data-rate='"+c+"']"),src=document.querySelector("[data-ratesrc='"+c+"']");
+  if(document.activeElement!==inp)inp.value=S.overrides[c]||"";
+  inp.placeholder=fmt((S.live&&S.live[c])||DEF[c]);
+  src.textContent=eff.mode==="locked"?"(locked "+fmt(RATES[c])+")":
+   (S.overrides[c]?"(manual override)":"(live)");});
  LINES.forEach(function(ln,i){
-   var amt=parseFloat(document.querySelector("[data-amt='"+i+"']").value)||0;
-   var cur=document.querySelector("[data-cur='"+i+"']").value;
-   ln[1]=amt;ln[2]=cur;
-   var conv=window.ssFxConvert(amt,cur,reporting,RATES);sum+=conv;
-   document.querySelector("[data-rateused='"+i+"']").textContent=
-     "1 "+cur+" = "+fmt(RATES[cur]/RATES[reporting])+" "+reporting;
-   document.querySelector("[data-conv='"+i+"']").textContent=fmt(conv)+" "+reporting;});
+  var amt=parseFloat(document.querySelector("[data-amt='"+i+"']").value)||0;
+  var cur=document.querySelector("[data-cur='"+i+"']").value;
+  ln[1]=amt;ln[2]=cur;
+  var conv=window.ssFxConvert(amt,cur,reporting,RATES);sum+=conv;
+  document.querySelector("[data-rateused='"+i+"']").textContent=
+    "1 "+cur+" = "+fmt(RATES[cur]/RATES[reporting])+" "+reporting+" ("+eff.mode+")";
+  document.querySelector("[data-conv='"+i+"']").textContent=fmt(conv)+" "+reporting;});
  document.getElementById("ssFxTotal").textContent=fmt(sum)+" "+reporting;
  document.getElementById("ssFxCheck").textContent="0";
- try{localStorage.setItem("ssFx20261227",JSON.stringify(
-   {rates:RATES,lines:LINES,reporting:reporting}));}catch(e){}
-}
-document.getElementById("ssFxPanel").addEventListener("input",update);
-rep.addEventListener("change",update);update();
+ lockNote.textContent=S.locked[monthEl.value]?
+  "Locked for "+monthEl.value+" — this month will not move when live rates change. Click Lock again to unlock.":
+  "Not locked — uses live rate"+(eff.mode==="override"?" with your manual override":"")+".";
+ window.ssFxState={mode:eff.mode,rates:RATES,live:S.live,liveDate:S.liveDate,
+  overrides:S.overrides,locked:S.locked,month:monthEl.value,total:sum,reporting:reporting};
+ persist();}
+function setStatus(txt){statusEl.textContent=txt;}
+function fetchLive(){
+ if(typeof fetch!=="function"){offline();return;}
+ fetch("https://open.er-api.com/v6/latest/PHP").then(function(r){return r.json();})
+ .then(function(d){
+  if(!d||d.result!=="success"||!d.rates)throw new Error("bad");
+  var live={};Object.keys(DEF).forEach(function(c){
+   live[c]=c==="PHP"?1:(d.rates[c]?1/d.rates[c]:DEF[c]);});
+  S.live=live;S.liveDate=d.time_last_update_utc||"";S.fetchedAt=new Date().toISOString();
+  setStatus("Live daily rate · Source: open.er-api.com (ExchangeRate-API) · Rate date: "+
+   S.liveDate+" · Fetched: "+new Date(S.fetchedAt).toLocaleString());
+  update();})
+ .catch(function(){offline();});}
+function offline(){
+ if(S.live)setStatus("Offline — using last saved live rate · Source: open.er-api.com · Rate date: "+
+  S.liveDate+" · Saved: "+(S.fetchedAt?new Date(S.fetchedAt).toLocaleString():""));
+ else setStatus("Offline — no saved live rate yet; using built-in example rates until you are online.");
+ update();}
+document.getElementById("ssFxPanel").addEventListener("input",function(e){
+ var c=e.target.getAttribute&&e.target.getAttribute("data-rate");
+ if(c){var v=parseFloat(e.target.value);
+  if(v>0)S.overrides[c]=v;else delete S.overrides[c];}
+ update();});
+rep.addEventListener("change",update);
+monthEl.addEventListener("change",update);
+document.getElementById("ssFxReset").addEventListener("click",function(){
+ S.overrides={};update();});
+document.getElementById("ssFxLock").addEventListener("click",function(){
+ if(S.locked[monthEl.value])delete S.locked[monthEl.value];
+ else{var eff=effective(),copy={};for(var c in eff.rates)copy[c]=eff.rates[c];
+  S.locked[monthEl.value]=copy;}
+ update();});
+update();fetchLive();
 })();
 </script>
 
